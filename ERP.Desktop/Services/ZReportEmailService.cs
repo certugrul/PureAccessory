@@ -16,6 +16,8 @@ public class ZReportEmailService
     private static readonly string PdfDirectory = Path.Combine(StorageDirectory, "Reports", "ZReports");
     private static readonly SemaphoreSlim _lock = new(1, 1);
     private static bool _tablesEnsured = false;
+    private static string? _lastSentKey;
+    private static DateTime _lastSentAtUtc = DateTime.MinValue;
 
     public string LastErrorMessage { get; private set; } = "";
 
@@ -172,6 +174,14 @@ public class ZReportEmailService
                 }
             }
 
+            // Kısa süreli bellek içi mükerrer gönderim koruması (aynı gün sonu için arka arkaya 2 mail gitmesini önler)
+            string dedupeKey = $"{closureId ?? 0}|{reportDate:yyyy-MM-dd}";
+            if (!isRetry && _lastSentKey == dedupeKey && (DateTime.UtcNow - _lastSentAtUtc).TotalSeconds < 60)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ZReportEmailService] {dedupeKey} için 60 sn içinde tekrar gönderim engellendi.");
+                return true;
+            }
+
             // Mükerrer gönderim koruması: Zaten başarıyla gönderilmişse tekrar gönderme
             if (!isRetry && await IsAlreadySentAsync(closureId, reportDate))
             {
@@ -283,6 +293,8 @@ public class ZReportEmailService
                 var (relayOk, relayMsg) = await TrySendZReportViaWebRelayAsync(recipient, subject, zData);
                 if (relayOk)
                 {
+                    _lastSentKey = dedupeKey;
+                    _lastSentAtUtc = DateTime.UtcNow;
                     await LogOrUpdateEmailStatusAsync(closureId, reportDate, recipient, subject, generatedPdfPath, "Gönderildi", null, emailRecordId, DateTime.Now);
                     return true;
                 }
@@ -293,6 +305,8 @@ public class ZReportEmailService
             }
 
             // 5. Başarılı gönderim olarak kaydet
+            _lastSentKey = dedupeKey;
+            _lastSentAtUtc = DateTime.UtcNow;
             await LogOrUpdateEmailStatusAsync(closureId, reportDate, recipient, subject, generatedPdfPath, "Gönderildi", null, emailRecordId, DateTime.Now);
             System.Diagnostics.Debug.WriteLine($"[ZReportEmailService] {reportDate:yyyy-MM-dd} Z Raporu başarıyla {recipient} adresine iletildi.");
             return true;
@@ -502,25 +516,6 @@ public class ZReportEmailService
         }
     }
 
-    /// <summary>
-    /// Önceden bekleyen veya başarısız olan e-postaları yeniden kuyruktan dener.
-    /// </summary>
-    public async Task ProcessPendingQueueAsync()
-    {
-        try
-        {
-            var pending = await GetPendingOrFailedEmailsAsync();
-            foreach (var item in pending)
-            {
-                if (item.RetryCount < 3)
-                {
-                    await SendZReportEmailAsync(item.ClosureId, item.ReportDate, isRetry: true);
-                }
-            }
-        }
-        catch { }
-    }
-
     private async Task<bool> IsAlreadySentAsync(long? closureId, DateTime reportDate)
     {
         bool dbConnected = await _dbService.TestConnectionAsync();
@@ -713,12 +708,6 @@ public class ZReportEmailService
         }
 
         return await LoadLocalEmailsAsync();
-    }
-
-    private async Task<List<ZReportEmailRecord>> GetPendingOrFailedEmailsAsync()
-    {
-        var all = await GetEmailHistoryAsync();
-        return all.Where(x => x.Status == "Bekliyor" || x.Status == "Başarısız").ToList();
     }
 
     private static async Task<List<ZReportEmailRecord>> LoadLocalEmailsAsync()

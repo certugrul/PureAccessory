@@ -1023,8 +1023,14 @@ public partial class ReportsView : Page
         }
     }
 
+    private bool _isTakingClosure = false;
+
     private async void TakeClosureFromReports_Click(object sender, RoutedEventArgs e)
     {
+        if (_isTakingClosure) return;
+        _isTakingClosure = true;
+        if (BtnTakeClosureAction != null) BtnTakeClosureAction.IsEnabled = false;
+
         try
         {
             var targetDate = SingleDatePicker.SelectedDate ?? DateTime.Today;
@@ -1094,6 +1100,11 @@ public partial class ReportsView : Page
         {
             Mouse.OverrideCursor = null;
             MessageBox.Show($"Gün sonu işlemi sırasında hata oluştu: {ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isTakingClosure = false;
+            if (BtnTakeClosureAction != null) BtnTakeClosureAction.IsEnabled = true;
         }
     }
 
