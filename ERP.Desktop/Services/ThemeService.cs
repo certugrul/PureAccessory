@@ -126,23 +126,7 @@ public static class ThemeService
                     Application.Current.Resources["SidebarBrush"] = sidebarBrush;
                 }
 
-                // 3. Karanlık / Aydınlık Mod ve Sayfa Arka Planları (WPF-UI Fluent Tema Senkronizasyonu)
-                bool isDarkMode = settings.DarkModeOption == "Koyu" || settings.DarkModeOption == "Gece Siyahı (OLED)";
-                try
-                {
-                    var wpfTheme = isDarkMode
-                        ? Wpf.Ui.Appearance.ApplicationTheme.Dark
-                        : Wpf.Ui.Appearance.ApplicationTheme.Light;
-                    Wpf.Ui.Appearance.ApplicationThemeManager.Apply(wpfTheme, Wpf.Ui.Controls.WindowBackdropType.Mica, false);
-
-                    if (!string.IsNullOrWhiteSpace(settings.PrimaryColor))
-                    {
-                        var accent = (Color)ColorConverter.ConvertFromString(settings.PrimaryColor);
-                        Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(accent, wpfTheme);
-                    }
-                }
-                catch { }
-
+                // 3. Karanlık / Aydınlık Mod ve Sayfa Arka Planları
                 if (settings.DarkModeOption == "Koyu")
                 {
                     Application.Current.Resources["PageBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));

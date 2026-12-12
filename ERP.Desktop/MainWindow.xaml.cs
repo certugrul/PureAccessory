@@ -1,20 +1,24 @@
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using ERP.Desktop.Services;
 using ERP.Desktop.Views;
 
 namespace ERP.Desktop;
 
-public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
+public partial class MainWindow : Window
 {
     private readonly Dictionary<Type, Page> _pageCache = new();
+    private bool _isSidebarCollapsed = false;
 
     public MainWindow()
     {
         InitializeComponent();
+        EnsureLogoLoaded();
         UpdateStoreBranding();
         ThemeService.ThemeChanged += _ => UpdateStoreBranding();
         Closing += MainWindow_Closing;
@@ -46,6 +50,39 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             NavigateToPage<ReportsView>();
         }
+    }
+
+    private void EnsureLogoLoaded()
+    {
+        try
+        {
+            var uri = new Uri("pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.png", UriKind.Absolute);
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            bmp.UriSource = uri;
+            bmp.EndInit();
+            ImgLogo.Source = bmp;
+            return;
+        }
+        catch { }
+
+        try
+        {
+            var localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "AppLogo.png");
+            if (File.Exists(localPath))
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                bmp.UriSource = new Uri(localPath, UriKind.Absolute);
+                bmp.EndInit();
+                ImgLogo.Source = bmp;
+            }
+        }
+        catch { }
     }
 
     private void MainFrame_Navigating(object? sender, NavigatingCancelEventArgs e)
@@ -161,14 +198,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             {
                 salesView.CancelReceipt(promptUser: false);
                 MainFrame.Navigate(targetPage);
-                UpdateActiveNavButton(targetPage);
             }
             return;
         }
 
         if (MainFrame.Content == targetPage)
         {
-            UpdateActiveNavButton(targetPage);
             return;
         }
 
@@ -185,7 +220,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void UpdateActiveNavButton(Page activePage)
     {
-        var map = new (Wpf.Ui.Controls.NavigationViewItem Item, bool IsActive)[]
+        var map = new (Button Btn, bool IsActive)[]
         {
             (BtnNavDashboard, activePage is DashboardView),
             (BtnNavSales, activePage is SalesView),
@@ -200,11 +235,89 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             (BtnNavUsers, activePage is UsersView)
         };
 
-        foreach (var (item, isActive) in map)
+        foreach (var (btn, isActive) in map)
         {
-            if (item != null)
+            if (btn != null)
             {
-                item.IsActive = isActive;
+                btn.Tag = isActive ? "Active" : null;
+            }
+        }
+    }
+
+    private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        _isSidebarCollapsed = !_isSidebarCollapsed;
+        ApplySidebarState();
+    }
+
+    private void ApplySidebarState()
+    {
+        var settings = ThemeService.Current;
+        double expandedWidth = settings.CompactMode ? 196 : 224;
+
+        if (SidebarColumn != null)
+        {
+            SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(64) : new GridLength(expandedWidth);
+        }
+
+        var textVis = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+        if (BrandLogoContainer != null) BrandLogoContainer.Visibility = textVis;
+        if (BrandTextPanel != null) BrandTextPanel.Visibility = textVis;
+        if (BadgeUserRole != null) BadgeUserRole.Visibility = textVis;
+        if (UserInfoPanel != null) UserInfoPanel.Visibility = textVis;
+        if (VersionBadgeBorder != null) VersionBadgeBorder.Visibility = textVis;
+
+        TextBlock?[] labels =
+        {
+            LblNavDashboard, LblNavSales, LblNavProducts, LblNavWarehouse,
+            LblNavCari, LblNavCash, LblNavBank, LblNavDebts,
+            LblNavInvoices, LblNavReports, LblNavUsers, LblNavSettings
+        };
+
+        foreach (var lbl in labels)
+        {
+            if (lbl != null) lbl.Visibility = textVis;
+        }
+
+        Button?[] navButtons =
+        {
+            BtnNavDashboard, BtnNavSales, BtnNavProducts, BtnNavWarehouse,
+            BtnNavCari, BtnNavCash, BtnNavBank, BtnNavDebts,
+            BtnNavInvoices, BtnNavReports, BtnNavUsers, BtnNavSettings
+        };
+
+        foreach (var btn in navButtons)
+        {
+            if (btn != null)
+            {
+                btn.HorizontalContentAlignment = _isSidebarCollapsed
+                    ? HorizontalAlignment.Center
+                    : HorizontalAlignment.Stretch;
+                btn.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(10, 0, 10, 0);
+            }
+        }
+
+        if (IconToggleSidebar != null)
+        {
+            IconToggleSidebar.Data = Geometry.Parse("M3,6 H21 M3,12 H21 M3,18 H21");
+        }
+
+        if (BtnToggleSidebar != null)
+        {
+            if (_isSidebarCollapsed)
+            {
+                Grid.SetColumn(BtnToggleSidebar, 0);
+                Grid.SetColumnSpan(BtnToggleSidebar, 3);
+                BtnToggleSidebar.HorizontalAlignment = HorizontalAlignment.Center;
+                BtnToggleSidebar.ToolTip = "Menüyü Genişlet";
+            }
+            else
+            {
+                Grid.SetColumn(BtnToggleSidebar, 2);
+                Grid.SetColumnSpan(BtnToggleSidebar, 1);
+                BtnToggleSidebar.HorizontalAlignment = HorizontalAlignment.Right;
+                BtnToggleSidebar.ToolTip = "Menüyü Daralt";
             }
         }
     }
@@ -227,7 +340,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         BtnNavDashboard.Visibility = user.CanAccessDashboard ? Visibility.Visible : Visibility.Collapsed;
         BtnNavUsers.Visibility = user.CanAccessUsers ? Visibility.Visible : Visibility.Collapsed;
 
-        // Kullanıcı Rozeti & Adı
+        // Kullanıcı Rozeti & Adı (Unslop: emoji yerine baş harf)
         TxtUserName.Text = user.FullName;
         TxtUserRole.Text = user.RoleDisplayName;
 
@@ -239,12 +352,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (user.IsAdmin)
         {
             BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E3A8A"));
-            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#93C5FD"));
         }
         else
         {
             BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#065F46"));
-            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A7F3D0"));
         }
     }
 
@@ -318,15 +431,13 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             var settings = ThemeService.Current;
             var curVer = UpdateService.CurrentVersion;
-            if (TitleBar != null) TitleBar.Title = $"{settings.StoreName} — {settings.StoreSubtitle}";
+            if (TxtBrandTitle != null) TxtBrandTitle.Text = settings.StoreName;
+            if (TxtBrandSubtitle != null) TxtBrandSubtitle.Text = settings.StoreSubtitle;
             if (TxtSidebarVersion != null) TxtSidebarVersion.Text = $"v{curVer}";
             Title = $"{settings.StoreName} — {settings.StoreSubtitle} (v{curVer})";
 
-            // Kompakt Mod (NavigationView genişliği)
-            if (RootNavigation != null)
-            {
-                RootNavigation.OpenPaneLength = settings.CompactMode ? 196 : 220;
-            }
+            // Kompakt Mod & Açılır/Kapanır Sidebar Genişliği
+            ApplySidebarState();
 
             // Yazı Tipi (Font)
             if (!string.IsNullOrWhiteSpace(settings.AppFontFamily))

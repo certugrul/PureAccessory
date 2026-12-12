@@ -7,7 +7,7 @@ using ERP.Desktop.Services;
 
 namespace ERP.Desktop.Views;
 
-public partial class LoginWindow : Wpf.Ui.Controls.FluentWindow
+public partial class LoginWindow : Window
 {
     private readonly UserService _userService;
     private List<AppUser> _activeUsers = new();
@@ -118,15 +118,15 @@ public partial class LoginWindow : Wpf.Ui.Controls.FluentWindow
                     {
                         if (u.Id == selected.Id)
                         {
-                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"));
+                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#3B82F6"));
                             border.BorderThickness = new Thickness(2);
-                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFF6FF"));
+                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
                         }
                         else
                         {
-                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E2E8F0"));
+                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#334155"));
                             border.BorderThickness = new Thickness(1.5);
-                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));
                         }
                     }
                 }

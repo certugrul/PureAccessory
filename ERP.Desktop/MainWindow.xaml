@@ -1,142 +1,242 @@
-<ui:FluentWindow x:Class="ERP.Desktop.MainWindow"
-                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-                 Title="Pure Accessory Otomasyon"
-                 Icon="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.ico"
-                 Width="1280" Height="800" MinWidth="1024" MinHeight="680"
-                 WindowStartupLocation="CenterScreen"
-                 WindowBackdropType="Mica"
-                 WindowCornerPreference="Round"
-                 ExtendsContentIntoTitleBar="True">
+<Window x:Class="ERP.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Pure Accessory Otomasyon"
+        Icon="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.ico"
+        Width="1280" Height="800" MinWidth="1024" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PageBrush}">
   <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition x:Name="SidebarColumn" Width="224"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
 
-    <!-- Windows 11 Fluent TitleBar -->
-    <ui:TitleBar x:Name="TitleBar" Grid.Row="0" Title="Pure Accessory Otomasyon" Height="42">
-      <ui:TitleBar.Icon>
-        <ui:ImageIcon Source="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.png" Width="20" Height="20"/>
-      </ui:TitleBar.Icon>
-      <ui:TitleBar.TrailingContent>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
-          <!-- Aktif Kullanıcı Rozeti -->
-          <Border Margin="0,0,6,0" Padding="8,3" CornerRadius="6"
-                  Background="{DynamicResource ControlFillColorDefaultBrush}"
-                  BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                  BorderThickness="1" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Border x:Name="BadgeUserRole" Width="20" Height="20" CornerRadius="4" Background="#1E3A8A" Margin="0,0,6,0">
-                <TextBlock x:Name="TxtUserIcon" Text="Y" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-              </Border>
-              <TextBlock x:Name="TxtUserName" Text="Yönetici" FontSize="12" FontWeight="SemiBold"
-                         Foreground="{DynamicResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-              <TextBlock x:Name="TxtUserRole" Text="Tam Yetki" FontSize="11"
-                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+    <!-- SOL MENÜ (Scroll Yok, Açılır/Kapanır, Unslop Quiet Chrome) -->
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="#1E293B" BorderThickness="0,0,1,0">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/> <!-- Marka + Aç/Kapa Butonu -->
+          <RowDefinition Height="Auto"/> <!-- Kullanıcı Satırı -->
+          <RowDefinition Height="*"/>    <!-- Navigasyon Öğeleri (Scrollsuz, Kompakt) -->
+          <RowDefinition Height="Auto"/> <!-- Alt Ayarlar & Sürüm -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. ÜST MARKA & AÇ/KAPA ŞERİDİ -->
+        <Border Grid.Row="0" Padding="12,12,10,12" BorderBrush="#1E293B" BorderThickness="0,0,0,1">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Marka Logosu (Sade, Glow Yok) -->
+            <Border x:Name="BrandLogoContainer" Grid.Column="0" Width="32" Height="32" CornerRadius="16"
+                    Background="#1E293B" BorderBrush="#334155" BorderThickness="1" VerticalAlignment="Center">
+              <Image x:Name="ImgLogo"
+                     Source="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.png"
+                     Width="30" Height="30"
+                     Stretch="UniformToFill"
+                     RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.Clip>
+                  <EllipseGeometry Center="15,15" RadiusX="15" RadiusY="15"/>
+                </Image.Clip>
+              </Image>
+            </Border>
+
+            <!-- Marka Başlığı -->
+            <StackPanel x:Name="BrandTextPanel" Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtBrandTitle" Text="Pure Accessory" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="TxtBrandSubtitle" Text="Otomasyon &amp; Finans" FontSize="10.5" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
-          </Border>
 
-          <!-- Kullanıcı Değiştir -->
-          <ui:Button x:Name="BtnSwitchUser" Click="SwitchUser_Click"
-                     Appearance="Transparent" Padding="8,4" Margin="0,0,6,0"
-                     ToolTip="Kullanıcı Değiştir" VerticalAlignment="Center">
-            <ui:SymbolIcon Symbol="PersonSwap24" FontSize="16"/>
-          </ui:Button>
+            <!-- Açılır / Kapanır Menü Butonu -->
+            <Button x:Name="BtnToggleSidebar" Grid.Column="2" Style="{StaticResource SidebarIconButton}"
+                    Click="ToggleSidebar_Click" ToolTip="Menüyü Daralt / Genişlet" VerticalAlignment="Center">
+              <Path x:Name="IconToggleSidebar" Width="16" Height="16" Stretch="Uniform"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M3,6 H21 M3,12 H21 M3,18 H21"/>
+            </Button>
+          </Grid>
+        </Border>
 
-          <!-- Sürüm Rozeti -->
-          <Border VerticalAlignment="Center" Padding="7,3" CornerRadius="6"
-                  Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                  BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
-            <TextBlock x:Name="TxtSidebarVersion" Text="v1.0.50" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                       Typography.NumeralAlignment="Tabular"/>
-          </Border>
+        <!-- 2. KOMPAKT KULLANICI SATIRI -->
+        <Border Grid.Row="1" Margin="8,8,8,6" Padding="8,7" Background="#162032" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Kullanıcı Avatar İkonu -->
+            <Border x:Name="BadgeUserRole" Grid.Column="0" Width="28" Height="28" CornerRadius="6"
+                    Background="#1E3A8A" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtUserIcon" Text="Y" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <!-- Kullanıcı Adı ve Rolü -->
+            <StackPanel x:Name="UserInfoPanel" Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtUserName" Text="Yönetici" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="TxtUserRole" Text="Tam Yetki" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+
+            <!-- Kullanıcı Değiştir İkon Butonu -->
+            <Button x:Name="BtnSwitchUser" Grid.Column="2" Style="{StaticResource SidebarIconButton}"
+                    Width="28" Height="28" Click="SwitchUser_Click" ToolTip="Kullanıcı Değiştir" VerticalAlignment="Center">
+              <Path Width="14" Height="14" Stretch="Uniform"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M16,3 L20,7 L16,11 M20,7 H8 M8,21 L4,17 L8,13 M4,17 H16"/>
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- 3. NAVİGASYON LİSTESİ (Scroll Yok, Tek Tip Vektör İkonlar) -->
+        <StackPanel x:Name="NavStackPanel" Grid.Row="2" Margin="0,4,0,4">
+          <Button x:Name="BtnNavDashboard" Click="Dashboard_Click" Style="{StaticResource NavButton}" ToolTip="Yönetim Paneli">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M14,14 H21 V21 H14 Z M3,14 H10 V21 H3 Z"/>
+              <TextBlock x:Name="LblNavDashboard" Text="Yönetim Paneli" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavSales" Click="Sales_Click" Style="{StaticResource NavButton}" ToolTip="Satış">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M6,6 H21 L19,14 H8 L6,3 H3 M9,19 A1,1 0 1,1 9,21 A1,1 0 1,1 9,19 M18,19 A1,1 0 1,1 18,21 A1,1 0 1,1 18,19"/>
+              <TextBlock x:Name="LblNavSales" Text="Satış" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavProducts" Click="Products_Click" Style="{StaticResource NavButton}" ToolTip="Ürünler">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M12,2 L21,7 V17 L12,22 L3,17 V7 Z M12,22 V12 M21,7 L12,12 L3,7"/>
+              <TextBlock x:Name="LblNavProducts" Text="Ürünler" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavWarehouse" Click="Warehouse_Click" Style="{StaticResource NavButton}" ToolTip="Depo">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M3,21 V9 L12,4 L21,9 V21 M7,21 V13 H17 V21 M7,17 H17"/>
+              <TextBlock x:Name="LblNavWarehouse" Text="Depo" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavCari" Click="Cari_Click" Style="{StaticResource NavButton}" ToolTip="Cari">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M16,21 V19 C16,16.8 14.2,15 12,15 H6 C3.8,15 2,16.8 2,19 V21 M9,11 A4,4 0 1,0 9,3 A4,4 0 1,0 9,11 M22,21 V19 C22,17.2 20.8,15.7 19,15.2 M16,3.2 C17.8,3.7 19,5.2 19,7 C19,8.8 17.8,10.3 16,10.8"/>
+              <TextBlock x:Name="LblNavCari" Text="Cari" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavCash" Click="Cash_Click" Style="{StaticResource NavButton}" ToolTip="Kasa">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M3,6 H21 V18 H3 Z M12,9.5 A2.5,2.5 0 1,0 12,14.5 A2.5,2.5 0 1,0 12,9.5 M6,12 H6.01 M18,12 H18.01"/>
+              <TextBlock x:Name="LblNavCash" Text="Kasa" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavBank" Click="Bank_Click" Style="{StaticResource NavButton}" ToolTip="Banka">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M3,10 H21 M4,10 L12,4 L20,10 M5,10 V18 M10,10 V18 M14,10 V18 M19,10 V18 M3,18 H21 M2,21 H22"/>
+              <TextBlock x:Name="LblNavBank" Text="Banka" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavDebts" Click="Debts_Click" Style="{StaticResource NavButton}" ToolTip="Borç &amp; Finans">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M2,7 H22 V18 H2 Z M2,11 H22 M6,15 H10"/>
+              <TextBlock x:Name="LblNavDebts" Text="Borç &amp; Finans" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavInvoices" Click="Invoices_Click" Style="{StaticResource NavButton}" ToolTip="Faturalar">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M6,2 H15 L20,7 V22 H6 Z M14,2 V8 H20 M9,13 H17 M9,17 H14"/>
+              <TextBlock x:Name="LblNavInvoices" Text="Faturalar" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavReports" Click="Reports_Click" Style="{StaticResource NavButton}" ToolTip="Raporlar">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M4,20 V12 M10,20 V6 M16,20 V10 M22,20 H2"/>
+              <TextBlock x:Name="LblNavReports" Text="Raporlar" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Button x:Name="BtnNavUsers" Click="Users_Click" Style="{StaticResource NavButton}" ToolTip="Kullanıcı Yönetimi">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M12,3 L19,6 V12 C19,16.5 16,19.8 12,21 C8,19.8 5,16.5 5,12 V6 Z M9.5,12 L11.5,14 L15,10"/>
+              <TextBlock x:Name="LblNavUsers" Text="Kullanıcı Yönetimi" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
         </StackPanel>
-      </ui:TitleBar.TrailingContent>
-    </ui:TitleBar>
 
-    <!-- Windows 11 Fluent NavigationView (Scrollsuz, Açılır/Kapanır) -->
-    <ui:NavigationView x:Name="RootNavigation"
-                       Grid.Row="1"
-                       PaneDisplayMode="Left"
-                       OpenPaneLength="220"
-                       CompactPaneLength="52"
-                       IsBackButtonVisible="Collapsed"
-                       IsPaneToggleVisible="True"
-                       HeaderVisibility="Collapsed"
-                       Padding="0">
-      <ui:NavigationView.MenuItems>
-        <ui:NavigationViewItem x:Name="BtnNavDashboard" Content="Yönetim Paneli" Click="Dashboard_Click" ToolTip="Yönetim Paneli">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="Home24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavSales" Content="Satış" Click="Sales_Click" ToolTip="Satış">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="Cart24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavProducts" Content="Ürünler" Click="Products_Click" ToolTip="Ürünler">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="Box24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavWarehouse" Content="Depo" Click="Warehouse_Click" ToolTip="Depo">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="BuildingShop24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavCari" Content="Cari" Click="Cari_Click" ToolTip="Cari">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="People24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavCash" Content="Kasa" Click="Cash_Click" ToolTip="Kasa">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="Money24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavBank" Content="Banka" Click="Bank_Click" ToolTip="Banka">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="BuildingBank24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavDebts" Content="Borç &amp; Finans" Click="Debts_Click" ToolTip="Borç &amp; Finans">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="WalletCreditCard24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavInvoices" Content="Faturalar" Click="Invoices_Click" ToolTip="Faturalar">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="DocumentText24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavReports" Content="Raporlar" Click="Reports_Click" ToolTip="Raporlar">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="DataBarVertical24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-        <ui:NavigationViewItem x:Name="BtnNavUsers" Content="Kullanıcı Yönetimi" Click="Users_Click" ToolTip="Kullanıcı Yönetimi">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="Shield24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-      </ui:NavigationView.MenuItems>
+        <!-- 4. ALT AYARLAR & SÜRÜM ŞERİDİ -->
+        <Border Grid.Row="3" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="8,8">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-      <ui:NavigationView.FooterMenuItems>
-        <ui:NavigationViewItem x:Name="BtnNavSettings" Content="Ayarlar" Click="Settings_Click" ToolTip="Ayarlar">
-          <ui:NavigationViewItem.Icon>
-            <ui:SymbolIcon Symbol="Settings24"/>
-          </ui:NavigationViewItem.Icon>
-        </ui:NavigationViewItem>
-      </ui:NavigationView.FooterMenuItems>
+            <Button x:Name="BtnNavSettings" Click="Settings_Click" Grid.Column="0"
+                    Style="{StaticResource NavButton}" Margin="0" ToolTip="Ayarlar">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Data="M12,9 A3,3 0 1,0 12,15 A3,3 0 1,0 12,9 M19.4,15 A1.65,1.65 0 0,0 19.7,16.8 L19.8,16.9 A2,2 0 1,1 17,19.7 L16.9,19.6 A1.65,1.65 0 0,0 15.1,19.3 A1.65,1.65 0 0,0 14,20.8 V21 A2,2 0 1,1 10,21 V20.9 A1.65,1.65 0 0,0 8.9,19.4 A1.65,1.65 0 0,0 7.1,19.7 L7,19.8 A2,2 0 1,1 4.2,17 L4.3,16.9 A1.65,1.65 0 0,0 4.6,15.1 A1.65,1.65 0 0,0 3.1,14 H3 A2,2 0 1,1 3,10 H3.1 A1.65,1.65 0 0,0 4.6,8.9 A1.65,1.65 0 0,0 4.3,7.1 L4.2,7 A2,2 0 1,1 7,4.2 L7.1,4.3 A1.65,1.65 0 0,0 8.9,4.6 H9 A1.65,1.65 0 0,0 10,3.1 V3 A2,2 0 1,1 14,3 V3.1 A1.65,1.65 0 0,0 15,4.6 A1.65,1.65 0 0,0 16.8,4.3 L16.9,4.2 A2,2 0 1,1 19.7,7 L19.6,7.1 A1.65,1.65 0 0,0 19.3,8.9 V9 A1.65,1.65 0 0,0 20.8,10 H21 A2,2 0 1,1 21,14 H20.9 A1.65,1.65 0 0,0 19.4,15 Z"/>
+                <TextBlock x:Name="LblNavSettings" Text="Ayarlar" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
 
-      <ui:NavigationView.ContentOverlay>
-        <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden" Margin="16,8,16,16"/>
-      </ui:NavigationView.ContentOverlay>
-    </ui:NavigationView>
+            <Border x:Name="VersionBadgeBorder" Grid.Column="1" VerticalAlignment="Center" Margin="6,0,2,0"
+                    Background="#1E293B" CornerRadius="6" Padding="6,3" BorderBrush="#334155" BorderThickness="1">
+              <TextBlock x:Name="TxtSidebarVersion" Text="v1.0.49" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8"
+                         Typography.NumeralAlignment="Tabular"/>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden" Margin="20"/>
   </Grid>
-</ui:FluentWindow>
+</Window>
