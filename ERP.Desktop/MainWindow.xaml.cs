@@ -13,6 +13,7 @@ namespace ERP.Desktop;
 public partial class MainWindow : Window
 {
     private readonly Dictionary<Type, Page> _pageCache = new();
+    private bool _isSidebarCollapsed = false;
 
     public MainWindow()
     {
@@ -209,10 +210,104 @@ public partial class MainWindow : Window
         try
         {
             MainFrame.Navigate(targetPage);
+            UpdateActiveNavButton(targetPage);
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Sayfa açılırken bir hata oluştu:\n{ex.Message}", "Sayfa Yükleme Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void UpdateActiveNavButton(Page activePage)
+    {
+        var map = new (Button Btn, bool IsActive)[]
+        {
+            (BtnNavDashboard, activePage is DashboardView),
+            (BtnNavSales, activePage is SalesView),
+            (BtnNavProducts, activePage is ProductsView),
+            (BtnNavWarehouse, activePage is WarehouseView),
+            (BtnNavCari, activePage is CariView),
+            (BtnNavCash, activePage is CashView),
+            (BtnNavBank, activePage is BankView),
+            (BtnNavDebts, activePage is DebtsView),
+            (BtnNavInvoices, activePage is InvoicesView),
+            (BtnNavReports, activePage is ReportsView),
+            (BtnNavUsers, activePage is UsersView)
+        };
+
+        foreach (var (btn, isActive) in map)
+        {
+            if (btn != null)
+            {
+                btn.Tag = isActive ? "Active" : null;
+            }
+        }
+    }
+
+    private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        _isSidebarCollapsed = !_isSidebarCollapsed;
+        ApplySidebarState();
+    }
+
+    private void ApplySidebarState()
+    {
+        var settings = ThemeService.Current;
+        double expandedWidth = settings.CompactMode ? 196 : 224;
+
+        if (SidebarColumn != null)
+        {
+            SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(64) : new GridLength(expandedWidth);
+        }
+
+        var textVis = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+        if (BrandLogoContainer != null) BrandLogoContainer.Visibility = textVis;
+        if (BrandTextPanel != null) BrandTextPanel.Visibility = textVis;
+        if (BadgeUserRole != null) BadgeUserRole.Visibility = textVis;
+        if (UserInfoPanel != null) UserInfoPanel.Visibility = textVis;
+        if (VersionBadgeBorder != null) VersionBadgeBorder.Visibility = textVis;
+
+        TextBlock?[] labels =
+        {
+            LblNavDashboard, LblNavSales, LblNavProducts, LblNavWarehouse,
+            LblNavCari, LblNavCash, LblNavBank, LblNavDebts,
+            LblNavInvoices, LblNavReports, LblNavUsers, LblNavSettings
+        };
+
+        foreach (var lbl in labels)
+        {
+            if (lbl != null) lbl.Visibility = textVis;
+        }
+
+        Button?[] navButtons =
+        {
+            BtnNavDashboard, BtnNavSales, BtnNavProducts, BtnNavWarehouse,
+            BtnNavCari, BtnNavCash, BtnNavBank, BtnNavDebts,
+            BtnNavInvoices, BtnNavReports, BtnNavUsers, BtnNavSettings
+        };
+
+        foreach (var btn in navButtons)
+        {
+            if (btn != null)
+            {
+                btn.HorizontalContentAlignment = _isSidebarCollapsed
+                    ? HorizontalAlignment.Center
+                    : HorizontalAlignment.Stretch;
+                btn.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(10, 0, 10, 0);
+            }
+        }
+
+        if (IconToggleSidebar != null)
+        {
+            IconToggleSidebar.Data = Geometry.Parse(_isSidebarCollapsed
+                ? "M3,4 H21 V20 H3 Z M9,4 V20 M13,10 L15,12 L13,14"
+                : "M3,4 H21 V20 H3 Z M9,4 V20 M15,10 L13,12 L15,14");
+        }
+
+        if (BtnToggleSidebar != null)
+        {
+            BtnToggleSidebar.ToolTip = _isSidebarCollapsed ? "Menüyü Genişlet" : "Menüyü Daralt";
         }
     }
 
@@ -234,21 +329,24 @@ public partial class MainWindow : Window
         BtnNavDashboard.Visibility = user.CanAccessDashboard ? Visibility.Visible : Visibility.Collapsed;
         BtnNavUsers.Visibility = user.CanAccessUsers ? Visibility.Visible : Visibility.Collapsed;
 
-        // Kullanıcı Rozeti & Adı
+        // Kullanıcı Rozeti & Adı (Unslop: emoji yerine baş harf)
         TxtUserName.Text = user.FullName;
         TxtUserRole.Text = user.RoleDisplayName;
 
+        string initial = !string.IsNullOrWhiteSpace(user.FullName)
+            ? user.FullName.Trim()[0].ToString().ToUpperInvariant()
+            : "K";
+        TxtUserIcon.Text = initial;
+
         if (user.IsAdmin)
         {
-            TxtUserIcon.Text = "👑";
             BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E3A8A"));
-            TxtUserRole.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#93C5FD"));
+            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#93C5FD"));
         }
         else
         {
-            TxtUserIcon.Text = "👤";
             BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#065F46"));
-            TxtUserRole.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A7F3D0"));
+            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A7F3D0"));
         }
     }
 
@@ -327,11 +425,8 @@ public partial class MainWindow : Window
             if (TxtSidebarVersion != null) TxtSidebarVersion.Text = $"v{curVer}";
             Title = $"{settings.StoreName} — {settings.StoreSubtitle} (v{curVer})";
 
-            // Kompakt Mod (Sidebar Genişliği)
-            if (SidebarColumn != null)
-            {
-                SidebarColumn.Width = settings.CompactMode ? new GridLength(185) : new GridLength(230);
-            }
+            // Kompakt Mod & Açılır/Kapanır Sidebar Genişliği
+            ApplySidebarState();
 
             // Yazı Tipi (Font)
             if (!string.IsNullOrWhiteSpace(settings.AppFontFamily))
