@@ -34,28 +34,32 @@ public class CariService
 
     public async Task<List<CariAccount>> GetAllAccountsAsync(bool includeInactive = false)
     {
-        await _semaphore.WaitAsync();
-        try
+        var accounts = await LoadAccountsInternalAsync();
+        if (accounts.Count == 0)
         {
-            var accounts = await LoadAccountsInternalAsync();
-            if (accounts.Count == 0)
+            await _semaphore.WaitAsync();
+            try
             {
-                // Varsayılan cariler ekle
-                accounts = new List<CariAccount>
+                accounts = await LoadAccountsInternalAsync();
+                if (accounts.Count == 0)
                 {
-                    new CariAccount { Id = 1, Code = "CAR-0001", Name = "Perakende Veresiye Müşterileri", Type = "Müşteri", Phone = "0555 000 0001", Balance = 0 },
-                    new CariAccount { Id = 2, Code = "CAR-0002", Name = "Toptan Aksesuar San. Tic. Ltd.", Type = "Tedarikçi", Phone = "0212 555 1020", Balance = 0 },
-                    new CariAccount { Id = 3, Code = "CAR-0003", Name = "Mega Elektronik Tedarik A.Ş.", Type = "Tedarikçi", Phone = "0216 444 2030", Balance = 0 }
-                };
-                await SaveAccountsInternalAsync(accounts);
+                    // Varsayılan cariler ekle
+                    accounts = new List<CariAccount>
+                    {
+                        new CariAccount { Id = 1, Code = "CAR-0001", Name = "Perakende Veresiye Müşterileri", Type = "Müşteri", Phone = "0555 000 0001", Balance = 0 },
+                        new CariAccount { Id = 2, Code = "CAR-0002", Name = "Toptan Aksesuar San. Tic. Ltd.", Type = "Tedarikçi", Phone = "0212 555 1020", Balance = 0 },
+                        new CariAccount { Id = 3, Code = "CAR-0003", Name = "Mega Elektronik Tedarik A.Ş.", Type = "Tedarikçi", Phone = "0216 444 2030", Balance = 0 }
+                    };
+                    await SaveAccountsInternalAsync(accounts);
+                }
             }
+            finally
+            {
+                _semaphore.Release();
+            }
+        }
 
-            return includeInactive ? accounts : accounts.Where(a => a.IsActive).ToList();
-        }
-        finally
-        {
-            _semaphore.Release();
-        }
+        return includeInactive ? accounts : accounts.Where(a => a.IsActive).ToList();
     }
 
     public async Task<CariAccount> SaveOrUpdateAccountAsync(CariAccount account)
@@ -213,43 +217,35 @@ public class CariService
         DateTime? endDate = null,
         string? searchTerm = null)
     {
-        await _semaphore.WaitAsync();
-        try
+        var list = await LoadTransactionsInternalAsync(accountId, startDate, endDate);
+        var query = list.AsQueryable();
+
+        if (accountId.HasValue && accountId.Value > 0)
         {
-            var list = await LoadTransactionsInternalAsync(accountId, startDate, endDate);
-            var query = list.AsQueryable();
-
-            if (accountId.HasValue && accountId.Value > 0)
-            {
-                query = query.Where(t => t.CariAccountId == accountId.Value);
-            }
-
-            if (startDate.HasValue)
-            {
-                query = query.Where(t => t.CreatedAt.Date >= startDate.Value.Date);
-            }
-
-            if (endDate.HasValue)
-            {
-                query = query.Where(t => t.CreatedAt.Date <= endDate.Value.Date);
-            }
-
-            if (!string.IsNullOrWhiteSpace(searchTerm))
-            {
-                var term = searchTerm.Trim().ToLowerInvariant();
-                query = query.Where(t =>
-                    t.CariAccountName.ToLowerInvariant().Contains(term) ||
-                    t.DocumentNo.ToLowerInvariant().Contains(term) ||
-                    t.Description.ToLowerInvariant().Contains(term) ||
-                    t.TransactionType.ToLowerInvariant().Contains(term));
-            }
-
-            return query.OrderByDescending(t => t.CreatedAt).ToList();
+            query = query.Where(t => t.CariAccountId == accountId.Value);
         }
-        finally
+
+        if (startDate.HasValue)
         {
-            _semaphore.Release();
+            query = query.Where(t => t.CreatedAt.Date >= startDate.Value.Date);
         }
+
+        if (endDate.HasValue)
+        {
+            query = query.Where(t => t.CreatedAt.Date <= endDate.Value.Date);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(t =>
+                t.CariAccountName.ToLowerInvariant().Contains(term) ||
+                t.DocumentNo.ToLowerInvariant().Contains(term) ||
+                t.Description.ToLowerInvariant().Contains(term) ||
+                t.TransactionType.ToLowerInvariant().Contains(term));
+        }
+
+        return query.OrderByDescending(t => t.CreatedAt).ToList();
     }
 
     private static readonly SemaphoreSlim _cariTxLock = new(1, 1);

@@ -82,16 +82,28 @@ public static class AppDataCache
                 cashBalanceTask
             );
 
-            if (await Task.WhenAny(allTasks, Task.Delay(3500)).ConfigureAwait(false) == allTasks)
+            async Task ApplyLoadedResultsAsync()
             {
-                Products = await productsTask.ConfigureAwait(false);
-                Warehouses = await warehousesTask.ConfigureAwait(false);
-                CariAccounts = await cariTask.ConfigureAwait(false);
-                BankAccounts = await bankTask.ConfigureAwait(false);
-                BankSummary = await bankSummaryTask.ConfigureAwait(false);
-                TodayCashSession = await cashSessionTask.ConfigureAwait(false);
-                TodayCashSummary = await cashSummaryTask.ConfigureAwait(false);
-                CentralCashBalance = await cashBalanceTask.ConfigureAwait(false);
+                try
+                {
+                    await allTasks.ConfigureAwait(false);
+                    Products = await productsTask.ConfigureAwait(false);
+                    Warehouses = await warehousesTask.ConfigureAwait(false);
+                    CariAccounts = await cariTask.ConfigureAwait(false);
+                    BankAccounts = await bankTask.ConfigureAwait(false);
+                    BankSummary = await bankSummaryTask.ConfigureAwait(false);
+                    TodayCashSession = await cashSessionTask.ConfigureAwait(false);
+                    TodayCashSummary = await cashSummaryTask.ConfigureAwait(false);
+                    CentralCashBalance = await cashBalanceTask.ConfigureAwait(false);
+                }
+                catch { }
+            }
+
+            var applyTask = ApplyLoadedResultsAsync();
+            if (await Task.WhenAny(applyTask, Task.Delay(3500)).ConfigureAwait(false) != applyTask)
+            {
+                // 3.5 sn'yi geçen yavaş bağlantılarda da arka planda tamamlandığında önbelleğe yazılır
+                _ = applyTask;
             }
 
             IsLoaded = true;

@@ -15,6 +15,7 @@ public class WarehouseService
     private static readonly string MovementsFile = Path.Combine(StorageDirectory, "stock_movements.json");
 
     private static readonly SemaphoreSlim _semaphore = new(1, 1);
+    private static bool _stocksInitialized = false;
 
     public WarehouseService(DatabaseService? dbService = null, ProductService? productService = null)
     {
@@ -37,32 +38,36 @@ public class WarehouseService
 
     public async Task<List<Warehouse>> GetAllWarehousesAsync()
     {
-        await _semaphore.WaitAsync();
-        try
+        var list = await LoadWarehousesInternalAsync();
+        if (list.Count == 0)
         {
-            var list = await LoadWarehousesInternalAsync();
-            if (list.Count == 0)
+            await _semaphore.WaitAsync();
+            try
             {
-                var defaultWarehouse = new Warehouse
+                list = await LoadWarehousesInternalAsync();
+                if (list.Count == 0)
                 {
-                    Id = 1,
-                    Code = "DEP-01",
-                    Name = "Ana Depo",
-                    Location = "Merkez / Ana Bina",
-                    Description = "İşletmenin ana stok deposu",
-                    IsDefault = true,
-                    IsActive = true,
-                    CreatedAt = DateTime.Now
-                };
-                list.Add(defaultWarehouse);
-                await SaveWarehousesInternalAsync(list);
+                    var defaultWarehouse = new Warehouse
+                    {
+                        Id = 1,
+                        Code = "DEP-01",
+                        Name = "Ana Depo",
+                        Location = "Merkez / Ana Bina",
+                        Description = "İşletmenin ana stok deposu",
+                        IsDefault = true,
+                        IsActive = true,
+                        CreatedAt = DateTime.Now
+                    };
+                    list.Add(defaultWarehouse);
+                    await SaveWarehousesInternalAsync(list);
+                }
             }
-            return list.Where(w => w.IsActive).ToList();
+            finally
+            {
+                _semaphore.Release();
+            }
         }
-        finally
-        {
-            _semaphore.Release();
-        }
+        return list.Where(w => w.IsActive).ToList();
     }
 
     public async Task<Warehouse> GetDefaultWarehouseAsync()
@@ -152,98 +157,96 @@ public class WarehouseService
     {
         await EnsureWarehouseStocksInitializedAsync();
 
-        await _semaphore.WaitAsync();
-        try
+        var stocksTask = LoadStocksInternalAsync();
+        var warehousesTask = LoadWarehousesInternalAsync();
+        var productsTask = _productService.GetAllProductsAsync();
+
+        await Task.WhenAll(stocksTask, warehousesTask, productsTask);
+
+        var stocks = await stocksTask;
+        var warehouses = await warehousesTask;
+        var products = await productsTask;
+
+        bool modified = false;
+        var defaultWh = warehouses.FirstOrDefault(w => w.IsDefault) ?? warehouses.FirstOrDefault();
+
+        // Ürün fiyatlarını ve adlarını güncelle
+        foreach (var stock in stocks)
         {
-            var stocks = await LoadStocksInternalAsync();
-            var warehouses = await LoadWarehousesInternalAsync();
-            var products = await _productService.GetAllProductsAsync();
-
-            bool modified = false;
-            var defaultWh = warehouses.FirstOrDefault(w => w.IsDefault) ?? warehouses.FirstOrDefault();
-
-            // Ürün fiyatlarını ve adlarını güncelle
-            foreach (var stock in stocks)
+            var prod = products.FirstOrDefault(p => p.Id == stock.ProductId);
+            if (prod != null)
             {
-                var prod = products.FirstOrDefault(p => p.Id == stock.ProductId);
-                if (prod != null)
-                {
-                    stock.ProductName = prod.Name;
-                    stock.ProductCode = prod.Code;
-                    stock.Barcode = prod.Barcode;
-                    stock.PurchasePrice = prod.PurchasePrice;
-                    stock.SalePrice = prod.SalePrice;
-                }
-
-                var wh = warehouses.FirstOrDefault(w => w.Id == stock.WarehouseId);
-                if (wh != null)
-                {
-                    stock.WarehouseName = wh.Name;
-                }
+                stock.ProductName = prod.Name;
+                stock.ProductCode = prod.Code;
+                stock.Barcode = prod.Barcode;
+                stock.PurchasePrice = prod.PurchasePrice;
+                stock.SalePrice = prod.SalePrice;
             }
 
-            var newItems = new List<WarehouseStock>();
-            // Eğer depolarda henüz yer almayan ürün varsa, varsayılan depoya ekle
-            foreach (var prod in products)
+            var wh = warehouses.FirstOrDefault(w => w.Id == stock.WarehouseId);
+            if (wh != null)
             {
-                if (!stocks.Any(s => s.ProductId == prod.Id))
-                {
-                    var newItem = new WarehouseStock
-                    {
-                        Id = stocks.Count > 0 ? stocks.Max(s => s.Id) + 1 : 1,
-                        WarehouseId = defaultWh?.Id ?? 1,
-                        WarehouseName = defaultWh?.Name ?? "Ana Depo",
-                        ProductId = prod.Id,
-                        ProductCode = prod.Code,
-                        ProductName = prod.Name,
-                        Barcode = prod.Barcode,
-                        Quantity = prod.Stock,
-                        PurchasePrice = prod.PurchasePrice,
-                        SalePrice = prod.SalePrice
-                    };
-                    stocks.Add(newItem);
-                    newItems.Add(newItem);
-                    modified = true;
-                }
+                stock.WarehouseName = wh.Name;
             }
-
-            if (modified)
-            {
-                var stocksSnapshot = stocks.ToList();
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        await SaveStocksInternalAsync(newItems);
-                        var json = JsonSerializer.Serialize(stocksSnapshot, new JsonSerializerOptions { WriteIndented = true });
-                        await File.WriteAllTextAsync(WarehouseStocksFile, json);
-                    }
-                    catch { }
-                });
-            }
-
-            var query = stocks.AsQueryable();
-
-            if (warehouseId.HasValue && warehouseId.Value > 0)
-            {
-                query = query.Where(s => s.WarehouseId == warehouseId.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(searchTerm))
-            {
-                var term = searchTerm.Trim().ToLowerInvariant();
-                query = query.Where(s =>
-                    s.ProductName.ToLowerInvariant().Contains(term) ||
-                    s.ProductCode.ToLowerInvariant().Contains(term) ||
-                    (!string.IsNullOrEmpty(s.Barcode) && s.Barcode.ToLowerInvariant().Contains(term)));
-            }
-
-            return query.OrderBy(s => s.WarehouseName).ThenBy(s => s.ProductName).ToList();
         }
-        finally
+
+        var newItems = new List<WarehouseStock>();
+        // Eğer depolarda henüz yer almayan ürün varsa, varsayılan depoya ekle
+        foreach (var prod in products)
         {
-            _semaphore.Release();
+            if (!stocks.Any(s => s.ProductId == prod.Id))
+            {
+                var newItem = new WarehouseStock
+                {
+                    Id = stocks.Count > 0 ? stocks.Max(s => s.Id) + 1 : 1,
+                    WarehouseId = defaultWh?.Id ?? 1,
+                    WarehouseName = defaultWh?.Name ?? "Ana Depo",
+                    ProductId = prod.Id,
+                    ProductCode = prod.Code,
+                    ProductName = prod.Name,
+                    Barcode = prod.Barcode,
+                    Quantity = prod.Stock,
+                    PurchasePrice = prod.PurchasePrice,
+                    SalePrice = prod.SalePrice
+                };
+                stocks.Add(newItem);
+                newItems.Add(newItem);
+                modified = true;
+            }
         }
+
+        if (modified)
+        {
+            var stocksSnapshot = stocks.ToList();
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await SaveStocksInternalAsync(newItems);
+                    var json = JsonSerializer.Serialize(stocksSnapshot, new JsonSerializerOptions { WriteIndented = true });
+                    await File.WriteAllTextAsync(WarehouseStocksFile, json);
+                }
+                catch { }
+            });
+        }
+
+        var query = stocks.AsQueryable();
+
+        if (warehouseId.HasValue && warehouseId.Value > 0)
+        {
+            query = query.Where(s => s.WarehouseId == warehouseId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(s =>
+                s.ProductName.ToLowerInvariant().Contains(term) ||
+                s.ProductCode.ToLowerInvariant().Contains(term) ||
+                (!string.IsNullOrEmpty(s.Barcode) && s.Barcode.ToLowerInvariant().Contains(term)));
+        }
+
+        return query.OrderBy(s => s.WarehouseName).ThenBy(s => s.ProductName).ToList();
     }
 
     public async Task AddStockAsync(int warehouseId, int productId, decimal quantity, string documentNo, string description, string movementType = "Alış Faturası Girişi")
@@ -557,12 +560,18 @@ public class WarehouseService
 
     private async Task EnsureWarehouseStocksInitializedAsync()
     {
-        if (File.Exists(WarehouseStocksFile)) return;
+        if (_stocksInitialized) return;
+        if (File.Exists(WarehouseStocksFile))
+        {
+            _stocksInitialized = true;
+            return;
+        }
 
         // Önce veritabanında mevcut depo stokları var mı kontrol et (gereksiz yüzlerce tekil INSERT/UPDATE sorgusunu önler)
         var existingDbStocks = await LoadStocksInternalAsync();
         if (existingDbStocks.Count > 0)
         {
+            _stocksInitialized = true;
             try
             {
                 var json = JsonSerializer.Serialize(existingDbStocks, new JsonSerializerOptions { WriteIndented = true });

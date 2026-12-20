@@ -13,7 +13,7 @@ public class ProductService
 
     private static List<Product>? _cachedProducts;
     private static DateTime _lastCacheTime = DateTime.MinValue;
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(30);
     private static readonly SemaphoreSlim _productLock = new(1, 1);
 
     public static void InvalidateCache()

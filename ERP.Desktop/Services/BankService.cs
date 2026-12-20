@@ -40,49 +40,25 @@ public class BankService
     {
         await EnsureInitializedAsync();
 
-        await _semaphore.WaitAsync();
-        try
-        {
-            var accounts = await LoadAccountsInternalAsync();
-            return includeInactive ? accounts : accounts.Where(a => a.IsActive).ToList();
-        }
-        finally
-        {
-            _semaphore.Release();
-        }
+        var accounts = await LoadAccountsInternalAsync();
+        return includeInactive ? accounts : accounts.Where(a => a.IsActive).ToList();
     }
 
     public async Task<BankAccount?> GetAccountByIdAsync(int id)
     {
         await EnsureInitializedAsync();
 
-        await _semaphore.WaitAsync();
-        try
-        {
-            var accounts = await LoadAccountsInternalAsync();
-            return accounts.FirstOrDefault(a => a.Id == id);
-        }
-        finally
-        {
-            _semaphore.Release();
-        }
+        var accounts = await LoadAccountsInternalAsync();
+        return accounts.FirstOrDefault(a => a.Id == id);
     }
 
     public async Task<BankAccount?> GetDefaultAccountAsync()
     {
         await EnsureInitializedAsync();
 
-        await _semaphore.WaitAsync();
-        try
-        {
-            var accounts = await LoadAccountsInternalAsync();
-            return accounts.FirstOrDefault(a => a.IsDefault && a.IsActive) 
-                   ?? accounts.FirstOrDefault(a => a.IsActive);
-        }
-        finally
-        {
-            _semaphore.Release();
-        }
+        var accounts = await LoadAccountsInternalAsync();
+        return accounts.FirstOrDefault(a => a.IsDefault && a.IsActive) 
+               ?? accounts.FirstOrDefault(a => a.IsActive);
     }
 
     public async Task<BankAccount> SaveOrUpdateAccountAsync(BankAccount account)
@@ -219,55 +195,47 @@ public class BankService
     {
         await EnsureInitializedAsync();
 
-        await _semaphore.WaitAsync();
-        try
+        var list = await LoadTransactionsInternalAsync(startDate, endDate, accountId);
+        var query = list.AsQueryable();
+
+        if (accountId.HasValue && accountId.Value > 0)
         {
-            var list = await LoadTransactionsInternalAsync(startDate, endDate, accountId);
-            var query = list.AsQueryable();
-
-            if (accountId.HasValue && accountId.Value > 0)
-            {
-                query = query.Where(t => t.BankAccountId == accountId.Value);
-            }
-
-            if (startDate.HasValue)
-            {
-                var start = startDate.Value.Date;
-                query = query.Where(t => t.CreatedAt.Date >= start);
-            }
-
-            if (endDate.HasValue)
-            {
-                var end = endDate.Value.Date;
-                query = query.Where(t => t.CreatedAt.Date <= end);
-            }
-
-            if (!string.IsNullOrWhiteSpace(direction) && direction != "Tümü")
-            {
-                query = query.Where(t => t.Direction.Equals(direction, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (!string.IsNullOrWhiteSpace(transactionType) && transactionType != "Tümü")
-            {
-                query = query.Where(t => t.TransactionType.Equals(transactionType, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (!string.IsNullOrWhiteSpace(searchTerm))
-            {
-                var term = searchTerm.Trim().ToLowerInvariant();
-                query = query.Where(t =>
-                    t.Description.ToLowerInvariant().Contains(term) ||
-                    t.BankAccountName.ToLowerInvariant().Contains(term) ||
-                    t.PaymentMethod.ToLowerInvariant().Contains(term) ||
-                    t.TransactionType.ToLowerInvariant().Contains(term));
-            }
-
-            return query.OrderByDescending(t => t.CreatedAt).ToList();
+            query = query.Where(t => t.BankAccountId == accountId.Value);
         }
-        finally
+
+        if (startDate.HasValue)
         {
-            _semaphore.Release();
+            var start = startDate.Value.Date;
+            query = query.Where(t => t.CreatedAt.Date >= start);
         }
+
+        if (endDate.HasValue)
+        {
+            var end = endDate.Value.Date;
+            query = query.Where(t => t.CreatedAt.Date <= end);
+        }
+
+        if (!string.IsNullOrWhiteSpace(direction) && direction != "Tümü")
+        {
+            query = query.Where(t => t.Direction.Equals(direction, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(transactionType) && transactionType != "Tümü")
+        {
+            query = query.Where(t => t.TransactionType.Equals(transactionType, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(t =>
+                t.Description.ToLowerInvariant().Contains(term) ||
+                t.BankAccountName.ToLowerInvariant().Contains(term) ||
+                t.PaymentMethod.ToLowerInvariant().Contains(term) ||
+                t.TransactionType.ToLowerInvariant().Contains(term));
+        }
+
+        return query.OrderByDescending(t => t.CreatedAt).ToList();
     }
 
     public async Task<BankTransaction> AddTransactionAsync(
@@ -456,70 +424,62 @@ public class BankService
     {
         await EnsureInitializedAsync();
 
-        await _semaphore.WaitAsync();
-        try
+        var list = await LoadPosTransactionsInternalAsync(startDate, endDate);
+        var query = list.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(status) && status != "Tümü")
         {
-            var list = await LoadPosTransactionsInternalAsync(startDate, endDate);
-            var query = list.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(status) && status != "Tümü")
+            if (status == "Gecikti")
             {
-                if (status == "Gecikti")
-                {
-                    query = query.Where(p => p.Status != "Ödendi" && p.ExpectedDate.Date < DateTime.Today);
-                }
-                else if (status == "Vadesi Bugün")
-                {
-                    query = query.Where(p => p.Status != "Ödendi" && p.ExpectedDate.Date == DateTime.Today);
-                }
-                else
-                {
-                    query = query.Where(p => p.Status.Equals(status, StringComparison.OrdinalIgnoreCase));
-                }
+                query = query.Where(p => p.Status != "Ödendi" && p.ExpectedDate.Date < DateTime.Today);
             }
-
-            if (!string.IsNullOrWhiteSpace(dateFilterMode))
+            else if (status == "Vadesi Bugün")
             {
-                if (dateFilterMode == "DueToday")
-                {
-                    query = query.Where(p => p.ExpectedDate.Date == DateTime.Today);
-                }
-                else if (dateFilterMode == "SoldToday")
-                {
-                    query = query.Where(p => p.SaleDate.Date == DateTime.Today);
-                }
-                else if (dateFilterMode == "ThisWeek")
-                {
-                    var today = DateTime.Today;
-                    var startOfWeek = today.AddDays(-((int)today.DayOfWeek == 0 ? 6 : (int)today.DayOfWeek - 1));
-                    var endOfWeek = startOfWeek.AddDays(6);
-                    query = query.Where(p => p.SaleDate.Date >= startOfWeek && p.SaleDate.Date <= endOfWeek);
-                }
-                else if (dateFilterMode == "ThisMonth")
-                {
-                    var today = DateTime.Today;
-                    query = query.Where(p => p.SaleDate.Year == today.Year && p.SaleDate.Month == today.Month);
-                }
+                query = query.Where(p => p.Status != "Ödendi" && p.ExpectedDate.Date == DateTime.Today);
             }
-
-            if (startDate.HasValue)
+            else
             {
-                var start = startDate.Value.Date;
-                query = query.Where(p => p.SaleDate.Date >= start);
+                query = query.Where(p => p.Status.Equals(status, StringComparison.OrdinalIgnoreCase));
             }
-
-            if (endDate.HasValue)
-            {
-                var end = endDate.Value.Date;
-                query = query.Where(p => p.SaleDate.Date <= end);
-            }
-
-            return query.OrderByDescending(p => p.SaleDate).ToList();
         }
-        finally
+
+        if (!string.IsNullOrWhiteSpace(dateFilterMode))
         {
-            _semaphore.Release();
+            if (dateFilterMode == "DueToday")
+            {
+                query = query.Where(p => p.ExpectedDate.Date == DateTime.Today);
+            }
+            else if (dateFilterMode == "SoldToday")
+            {
+                query = query.Where(p => p.SaleDate.Date == DateTime.Today);
+            }
+            else if (dateFilterMode == "ThisWeek")
+            {
+                var today = DateTime.Today;
+                var startOfWeek = today.AddDays(-((int)today.DayOfWeek == 0 ? 6 : (int)today.DayOfWeek - 1));
+                var endOfWeek = startOfWeek.AddDays(6);
+                query = query.Where(p => p.SaleDate.Date >= startOfWeek && p.SaleDate.Date <= endOfWeek);
+            }
+            else if (dateFilterMode == "ThisMonth")
+            {
+                var today = DateTime.Today;
+                query = query.Where(p => p.SaleDate.Year == today.Year && p.SaleDate.Month == today.Month);
+            }
         }
+
+        if (startDate.HasValue)
+        {
+            var start = startDate.Value.Date;
+            query = query.Where(p => p.SaleDate.Date >= start);
+        }
+
+        if (endDate.HasValue)
+        {
+            var end = endDate.Value.Date;
+            query = query.Where(p => p.SaleDate.Date <= end);
+        }
+
+        return query.OrderByDescending(p => p.SaleDate).ToList();
     }
 
     public async Task<PosTransaction> RecordPosSaleAsync(long saleId, DateTime saleDate, decimal grossAmount, int? bankAccountId = null)

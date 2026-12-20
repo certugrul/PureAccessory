@@ -18,16 +18,16 @@ public enum DatabaseProviderType
 /// </summary>
 public class DatabaseService
 {
-    // Supabase PostgreSQL Canlı Bağlantı Bilgisi (Bulut Veritabanı) - Sıcak Bağlantı Havuzu Optimizasyonu
+    // Supabase PostgreSQL Canlı Bağlantı Bilgisi (Port 6543 Transaction Pooler — Yüksek Eşzamanlılık & Düşük Gecikme)
     public const string DefaultSupabaseConnectionString =
-        "Host=aws-0-eu-west-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.mcmjhoseokngnryzmszo;Password=certugrulERP;SSL Mode=Require;Trust Server Certificate=true;Timeout=30;Command Timeout=60;Pooling=true;Minimum Pool Size=3;Maximum Pool Size=30;Connection Idle Lifetime=300;KeepAlive=30;";
+        "Host=aws-0-eu-west-1.pooler.supabase.com;Port=6543;Database=postgres;Username=postgres.mcmjhoseokngnryzmszo;Password=certugrulERP;SSL Mode=Require;Trust Server Certificate=true;No Reset On Close=true;Max Auto Prepare=0;Timeout=20;Command Timeout=60;Pooling=true;Minimum Pool Size=2;Maximum Pool Size=25;Connection Idle Lifetime=300;KeepAlive=30;";
 
     private readonly string? _forcedConnectionString;
     private static string? _workingConnectionString;
 
-    // Bağlantı doğrulama önbelleği (Gereksiz ping & SSL el sıkışmalarını önler)
+    // Bağlantı doğrulama önbelleği (Gereksiz ping & SSL el sıkışmalarını önler; ağ hatasında anında sıfırlanır)
     private static DateTime _lastSuccessfulConnectionTime = DateTime.MinValue;
-    private static readonly TimeSpan ConnectionCacheTtl = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ConnectionCacheTtl = TimeSpan.FromMinutes(10);
 
     public static void InvalidateConnectionCache()
     {
