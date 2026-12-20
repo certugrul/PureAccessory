@@ -35,7 +35,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="◀" Click="PrevDay_Click" Background="Transparent" BorderThickness="0" FontSize="12" Foreground="#57534E" Padding="8,4" Cursor="Hand" ToolTip="Bir önceki gün"/>
                             <DatePicker x:Name="SelectedDatePicker" Width="132" Height="30" Margin="4,0" SelectedDateChanged="SelectedDatePicker_SelectedDateChanged"/>
-                            <Button Content="▶" Click="NextDay_Click" Background="Transparent" BorderThickness="0" FontSize="12" Foreground="#57534E" Padding="8,4" Cursor="Hand" ToolTip="Bir sonraki gün"/>
+                            <Button x:Name="BtnNextDay" Content="▶" Click="NextDay_Click" Background="Transparent" BorderThickness="0" FontSize="12" Foreground="#57534E" Padding="8,4" Cursor="Hand" ToolTip="Bir sonraki gün"/>
                             <Button Content="Bugün" Click="Today_Click" Background="White" BorderBrush="#DCD5C9" BorderThickness="1" FontWeight="SemiBold" FontSize="11.5" Foreground="#1C1917" Padding="10,4" Margin="4,0,2,0" Cursor="Hand" ToolTip="Bugünün tarihine git">
                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
                             </Button>

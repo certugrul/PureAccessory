@@ -71,7 +71,9 @@ public partial class LoginWindow : Window
             if (isConnected)
             {
                 DotDbStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10B981"));
-                TxtDbStatus.Text = "Bulut DB: Supabase (Aktif & Ortak)";
+                TxtDbStatus.Text = DatabaseService.IsDevDatabase
+                    ? "Bulut DB: Supabase [DEV — Test Ortamı]"
+                    : "Bulut DB: Supabase (Aktif & Ortak)";
                 TxtDbStatus.ToolTip = "Supabase Bulut Veritabanı Bağlantısı Aktif";
             }
             else

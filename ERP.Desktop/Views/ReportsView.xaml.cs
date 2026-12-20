@@ -68,94 +68,36 @@ public partial class ReportsView : Page
         _isLoaded = true;
     }
 
-    #region Category Selection (Günlük vs Genel)
+    #region Category & Section Selection (Sol Menüden Yönetilir)
 
-    private async void CategoryDaily_Click(object sender, RoutedEventArgs e)
+    public async void SelectSectionFromSidebar(string sectionKey)
     {
-        _activeCategory = "DAILY";
-        if (_selectedReport != "Z" && _selectedReport != "X")
+        try
         {
-            _selectedReport = "Z";
-        }
-        UpdateCategoryAndCardsUI();
-        await RefreshPreviewDataAsync();
-    }
+            if (sectionKey == "ARCHIVE")
+            {
+                PanelReportAnalysis.Visibility = Visibility.Collapsed;
+                PanelClosuresArchive.Visibility = Visibility.Visible;
+                await LoadClosuresAsync();
+                return;
+            }
 
-    private async void CategoryGeneral_Click(object sender, RoutedEventArgs e)
-    {
-        _activeCategory = "GENERAL";
-        if (_selectedReport == "Z" || _selectedReport == "X")
-        {
-            _selectedReport = "SALES";
-        }
-        UpdateCategoryAndCardsUI();
-        await RefreshPreviewDataAsync();
-    }
-
-    private async void SelectReport_Click(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is Border border && border.Tag is string tag)
-        {
-            _selectedReport = tag;
+            _selectedReport = sectionKey;
+            _activeCategory = (sectionKey == "Z" || sectionKey == "X") ? "DAILY" : "GENERAL";
+            PanelClosuresArchive.Visibility = Visibility.Collapsed;
+            PanelReportAnalysis.Visibility = Visibility.Visible;
             UpdateCategoryAndCardsUI();
             await RefreshPreviewDataAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ReportsView] SelectSectionFromSidebar error: {ex.Message}");
         }
     }
 
     private void UpdateCategoryAndCardsUI()
     {
-        var primaryBrush = Application.Current?.Resources["PrimaryBrush"] as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"));
-        var primaryLightBrush = Application.Current?.Resources["PrimaryLightBrush"] as Brush ?? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFF6FF"));
-
-        // 1. Kategori Butonları Renkleri
-        if (_activeCategory == "DAILY")
-        {
-            BtnCategoryDaily.Background = primaryBrush;
-            BtnCategoryDaily.Foreground = Brushes.White;
-            BtnCategoryDaily.BorderThickness = new Thickness(0);
-
-            BtnCategoryGeneral.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F5F9"));
-            BtnCategoryGeneral.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#475569"));
-            BtnCategoryGeneral.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"));
-            BtnCategoryGeneral.BorderThickness = new Thickness(1);
-
-            PanelDailyCards.Visibility = Visibility.Visible;
-            PanelGeneralCards.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            BtnCategoryGeneral.Background = primaryBrush;
-            BtnCategoryGeneral.Foreground = Brushes.White;
-            BtnCategoryGeneral.BorderThickness = new Thickness(0);
-
-            BtnCategoryDaily.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F5F9"));
-            BtnCategoryDaily.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#475569"));
-            BtnCategoryDaily.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"));
-            BtnCategoryDaily.BorderThickness = new Thickness(1);
-
-            PanelDailyCards.Visibility = Visibility.Collapsed;
-            PanelGeneralCards.Visibility = Visibility.Visible;
-        }
-
-        // 2. Rapor Kartlarının Aktif Seçimi
-        var allCards = new[] { CardZReport, CardXReport, CardSalesReport, CardMonthlySales, CardYearlySales, CardMonthlyProducts, CardProfitLoss };
-        foreach (var c in allCards)
-        {
-            if (c.Tag?.ToString() == _selectedReport)
-            {
-                c.BorderBrush = primaryBrush;
-                c.BorderThickness = new Thickness(2);
-                c.Background = primaryLightBrush;
-            }
-            else
-            {
-                c.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E2E8F0"));
-                c.BorderThickness = new Thickness(1);
-                c.Background = Brushes.White;
-            }
-        }
-
-        // 3. İlgili Filtre Çubuklarının Görünürlüğü
+        // İlgili Filtre Çubuklarının Görünürlüğü
         PanelFilterDaily.Visibility = Visibility.Collapsed;
         PanelFilterRange.Visibility = Visibility.Collapsed;
         PanelFilterMonth.Visibility = Visibility.Collapsed;
@@ -167,43 +109,43 @@ public partial class ReportsView : Page
         {
             case "Z":
                 PanelFilterDaily.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: ⚡ Z Raporu (Gün Sonu Resmî Kapanış)";
+                TxtSelectedReportTitle.Text = "Z Raporu (Gün Sonu Resmî Kapanış)";
                 TxtSelectedReportSubtitle.Text = $"Tarih: {SingleDatePicker.SelectedDate:dd.MM.yyyy} | Kesinleşmiş mali kapanış özeti";
                 break;
 
             case "X":
                 PanelFilterDaily.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: 🕒 X Raporu (Gün Ortası Canlı Kasa)";
+                TxtSelectedReportTitle.Text = "X Raporu (Gün Ortası Canlı Kasa)";
                 TxtSelectedReportSubtitle.Text = $"Tarih: {SingleDatePicker.SelectedDate:dd.MM.yyyy} | Anlık ara durum (Mali hafızayı sıfırlamaz)";
                 break;
 
             case "SALES":
                 PanelFilterRange.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: 📑 Detaylı Satış Raporu";
+                TxtSelectedReportTitle.Text = "Detaylı Satış Raporu";
                 TxtSelectedReportSubtitle.Text = $"Dönem: {StartDatePicker.SelectedDate:dd.MM.yyyy} - {EndDatePicker.SelectedDate:dd.MM.yyyy} | Fiş fiş satış dökümü";
                 break;
 
             case "MONTHLY_SALES":
                 PanelFilterMonth.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: 📈 Aylık Ciro Raporu (Gün Gün Dağılım)";
+                TxtSelectedReportTitle.Text = "Aylık Ciro Raporu (Gün Gün Dağılım)";
                 TxtSelectedReportSubtitle.Text = $"Dönem: {GetSelectedMonthName()} {GetSelectedYear()} | Gün gün ciro tablosu ve grafiği";
                 break;
 
             case "YEARLY_SALES":
                 PanelFilterYear.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: 📆 Yıllık Ciro Raporu (Ay Ay Dağılım)";
+                TxtSelectedReportTitle.Text = "Yıllık Ciro Raporu (Ay Ay Dağılım)";
                 TxtSelectedReportSubtitle.Text = $"Yıl: {GetSelectedYearOnly()} | Ay ay ciro tablosu ve yıllık büyüme grafiği";
                 break;
 
             case "MONTHLY_PRODUCTS":
                 PanelFilterMonth.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: 📦 Aylık Ürün Satış ve Performans Raporu";
+                TxtSelectedReportTitle.Text = "Aylık Ürün Satış ve Performans Raporu";
                 TxtSelectedReportSubtitle.Text = $"Dönem: {GetSelectedMonthName()} {GetSelectedYear()} | Çok satan ürünler ve kârlılık dökümü";
                 break;
 
             case "PROFIT_LOSS":
                 PanelFilterRange.Visibility = Visibility.Visible;
-                TxtSelectedReportTitle.Text = "Seçili: ⚖️ Kâr / Zarar Raporu (Gelir - Gider)";
+                TxtSelectedReportTitle.Text = "Kâr / Zarar Raporu (Gelir - Gider)";
                 TxtSelectedReportSubtitle.Text = $"Dönem: {StartDatePicker.SelectedDate:dd.MM.yyyy} - {EndDatePicker.SelectedDate:dd.MM.yyyy} | Mali tablo ve kârlılık marjı";
                 break;
         }
@@ -278,7 +220,7 @@ public partial class ReportsView : Page
         var zData = await _dataService.GetZReportDataAsync(targetDate);
         if (zData != null)
         {
-            TxtPreviewHeader.Text = $"⚡ Z Raporu Özeti (Kapanış No: Z-{zData.ClosureId:D6})";
+            TxtPreviewHeader.Text = $"Z Raporu Özeti (Kapanış No: Z-{zData.ClosureId:D6})";
             PreviewDataGrid.ItemsSource = new[]
             {
                 new { Parametre = "Kapanış Tarihi ve Saati", Deger = $"{zData.ClosureDate:dd.MM.yyyy} {zData.ClosedAt:HH:mm:ss}" },
@@ -294,7 +236,7 @@ public partial class ReportsView : Page
             };
 
             // Grafik & KPI
-            TxtChartTitle.Text = $"⚡ {zData.ClosureDate:dd.MM.yyyy} Z Raporu Tahsilat ve Gelir/Gider Sütun Grafiği";
+            TxtChartTitle.Text = $"{zData.ClosureDate:dd.MM.yyyy} Z Raporu Tahsilat ve Gelir/Gider Grafiği";
             TxtKpiTotalLabel.Text = "Toplam Ciro";
             TxtKpiTotalValue.Text = $"₺{zData.TotalRevenue:N2}";
             TxtKpiAvgLabel.Text = "Ortalama Fiş";
@@ -322,7 +264,7 @@ public partial class ReportsView : Page
             var cashService = new CashService();
             var cashSummary = await cashService.GetCashSummaryAsync(targetDate);
 
-            TxtPreviewHeader.Text = $"⚡ {targetDate:dd.MM.yyyy} CANLI GÜN DURUMU (Henüz Gün Sonu Yapılmadı)";
+            TxtPreviewHeader.Text = $"{targetDate:dd.MM.yyyy} Canlı Gün Durumu (Henüz Gün Sonu Yapılmadı)";
             PreviewDataGrid.ItemsSource = new[]
             {
                 new { Parametre = "Kapanış Durumu", Deger = "⚠️ Gün Sonu Henüz Yapılmadı (Canlı Önizleme)" },
@@ -338,7 +280,7 @@ public partial class ReportsView : Page
             };
 
             // Grafik & KPI
-            TxtChartTitle.Text = $"⚡ {targetDate:dd.MM.yyyy} Canlı Satış ve Tahsilat Dağılımı Grafiği";
+            TxtChartTitle.Text = $"{targetDate:dd.MM.yyyy} Canlı Satış ve Tahsilat Dağılımı";
             TxtKpiTotalLabel.Text = "Anlık Ciro";
             TxtKpiTotalValue.Text = $"₺{liveSummary.TotalRevenue:N2}";
             TxtKpiAvgLabel.Text = "Ortalama Fiş";
@@ -368,8 +310,8 @@ public partial class ReportsView : Page
         var xData = await _dataService.GetXReportDataAsync(targetDate);
         string statusText = xData.IsCashRegisterOpen ? "🟢 Kasa Açık" : "🔴 Kasa Kapalı (Gün Sonu Yapıldı - Sıfırlandı)";
         TxtPreviewHeader.Text = xData.IsCashRegisterOpen 
-            ? $"🕒 X Raporu Canlı Durum ({xData.ReportTime:HH:mm:ss})"
-            : $"🕒 X Raporu - Gün Sonu Yapıldı ({xData.ReportTime:HH:mm:ss}) - Ara Değerler Sıfırlandı";
+            ? $"X Raporu Canlı Durum ({xData.ReportTime:HH:mm:ss})"
+            : $"X Raporu — Gün Sonu Yapıldı ({xData.ReportTime:HH:mm:ss})";
 
         PreviewDataGrid.ItemsSource = new[]
         {
@@ -387,7 +329,7 @@ public partial class ReportsView : Page
         };
 
         // Grafik & KPI
-        TxtChartTitle.Text = $"🕒 {xData.TargetDate:dd.MM.yyyy} X Raporu Gün Ortası Kasa & Satış Dağılımı Sütun Grafiği";
+        TxtChartTitle.Text = $"{xData.TargetDate:dd.MM.yyyy} X Raporu Gün Ortası Kasa & Satış Dağılımı";
         TxtKpiTotalLabel.Text = "Gün Ortası Ciro";
         TxtKpiTotalValue.Text = $"₺{xData.TotalRevenue:N2}";
         TxtKpiAvgLabel.Text = "Kasadaki Nakit";
@@ -414,7 +356,7 @@ public partial class ReportsView : Page
         var start = StartDatePicker.SelectedDate ?? DateTime.Today;
         var end = EndDatePicker.SelectedDate ?? DateTime.Today;
         var salesData = await _dataService.GetSalesReportDataAsync(start, end);
-        TxtPreviewHeader.Text = $"📑 Detaylı Satış Fişleri ({salesData.TotalSalesCount} Fiş | Toplam Ciro: ₺{salesData.TotalRevenue:N2})";
+        TxtPreviewHeader.Text = $"Detaylı Satış Fişleri ({salesData.TotalSalesCount} Fiş | Toplam Ciro: ₺{salesData.TotalRevenue:N2})";
         PreviewDataGrid.ItemsSource = salesData.Items.Select(x => new
         {
             FisNo = $"#{x.SaleId}",
@@ -441,7 +383,7 @@ public partial class ReportsView : Page
         decimal maxDayTotal = bestGroup?.Sum(x => x.GrandTotal) ?? 0m;
         string maxDayStr = bestGroup != null ? $"{bestGroup.Key:dd.MM} (₺{maxDayTotal:N0})" : "-";
 
-        TxtChartTitle.Text = $"📑 {start:dd.MM.yyyy} - {end:dd.MM.yyyy} Gün Gün Satış Ciro Sütun Grafiği";
+        TxtChartTitle.Text = $"{start:dd.MM.yyyy} - {end:dd.MM.yyyy} Gün Gün Satış Ciro Grafiği";
         TxtKpiTotalLabel.Text = "Toplam Ciro";
         TxtKpiTotalValue.Text = $"₺{salesData.TotalRevenue:N2}";
         TxtKpiAvgLabel.Text = "Günlük Ortalama";
@@ -476,7 +418,7 @@ public partial class ReportsView : Page
         int m = GetSelectedMonth();
         int y = GetSelectedYear();
         var mSales = await _dataService.GetMonthlySalesReportDataAsync(y, m);
-        TxtPreviewHeader.Text = $"📈 {mSales.MonthName} Günlük Ciro Tablosu (Toplam Ciro: ₺{mSales.GrandTotal:N2})";
+        TxtPreviewHeader.Text = $"{mSales.MonthName} Günlük Ciro Tablosu (Toplam Ciro: ₺{mSales.GrandTotal:N2})";
         PreviewDataGrid.ItemsSource = mSales.Days.Select(d => new
         {
             Tarih = d.Date.ToString("dd.MM.yyyy dddd", _turkishCulture),
@@ -489,7 +431,7 @@ public partial class ReportsView : Page
         }).ToList();
 
         // Grafik & KPI
-        TxtChartTitle.Text = $"📈 {mSales.MonthName} Gün Gün Ciro Sütun Grafiği";
+        TxtChartTitle.Text = $"{mSales.MonthName} Gün Gün Ciro Grafiği";
         TxtKpiTotalLabel.Text = "Ay Toplam Ciro";
         TxtKpiTotalValue.Text = $"₺{mSales.GrandTotal:N2}";
         TxtKpiAvgLabel.Text = "Günlük Ortalama";
@@ -515,7 +457,7 @@ public partial class ReportsView : Page
     {
         int y = GetSelectedYearOnly();
         var yData = await _dataService.GetYearlyRevenueReportDataAsync(y);
-        TxtPreviewHeader.Text = $"📆 {yData.Year} Yılı Ay Ay Ciro ve Büyüme Tablosu (Yıllık Ciro: ₺{yData.GrandTotal:N2})";
+        TxtPreviewHeader.Text = $"{yData.Year} Yılı Ay Ay Ciro ve Büyüme Tablosu (Yıllık Ciro: ₺{yData.GrandTotal:N2})";
         PreviewDataGrid.ItemsSource = yData.Months.Select(m => new
         {
             Ay = m.MonthName,
@@ -528,7 +470,7 @@ public partial class ReportsView : Page
         }).ToList();
 
         // Grafik & KPI
-        TxtChartTitle.Text = $"📆 {yData.Year} Yılı Ay Ay Ciro Sütun Grafiği";
+        TxtChartTitle.Text = $"{yData.Year} Yılı Ay Ay Ciro Grafiği";
         TxtKpiTotalLabel.Text = "Yıllık Toplam Ciro";
         TxtKpiTotalValue.Text = $"₺{yData.GrandTotal:N2}";
         TxtKpiAvgLabel.Text = "Aylık Ortalama Ciro";
@@ -557,7 +499,7 @@ public partial class ReportsView : Page
         int pm = GetSelectedMonth();
         int py = GetSelectedYear();
         var pSales = await _dataService.GetMonthlyProductReportDataAsync(py, pm);
-        TxtPreviewHeader.Text = $"📦 {pSales.MonthName} Ürün Satış Performansı ({pSales.Products.Count} Çeşit Ürün | Toplam Satılan: {pSales.TotalQuantitySold} Adet)";
+        TxtPreviewHeader.Text = $"{pSales.MonthName} Ürün Satış Performansı ({pSales.Products.Count} Çeşit | {pSales.TotalQuantitySold} Adet)";
         PreviewDataGrid.ItemsSource = pSales.Products.Select(p => new
         {
             Sira = p.Rank,
@@ -571,7 +513,7 @@ public partial class ReportsView : Page
         }).ToList();
 
         // Grafik & KPI
-        TxtChartTitle.Text = $"📦 {pSales.MonthName} En Çok Ciro Getiren Ürünler Sütun Grafiği (İlk 12 Ürün)";
+        TxtChartTitle.Text = $"{pSales.MonthName} En Çok Ciro Getiren Ürünler (İlk 12)";
         TxtKpiTotalLabel.Text = "Ürün Toplam Ciro";
         TxtKpiTotalValue.Text = $"₺{pSales.TotalRevenue:N2}";
         decimal avgProdRev = pSales.Products.Count > 0 ? pSales.TotalRevenue / pSales.Products.Count : 0m;
@@ -602,7 +544,7 @@ public partial class ReportsView : Page
         var plStart = StartDatePicker.SelectedDate ?? DateTime.Today;
         var plEnd = EndDatePicker.SelectedDate ?? DateTime.Today;
         var plData = await _dataService.GetProfitLossReportDataAsync(plStart, plEnd);
-        TxtPreviewHeader.Text = $"⚖️ Kâr / Zarar Gelir-Gider Tablosu ({plData.PeriodTitle})";
+        TxtPreviewHeader.Text = $"Kâr / Zarar Gelir-Gider Tablosu ({plData.PeriodTitle})";
         PreviewDataGrid.ItemsSource = new[]
         {
             new { Kalem = "1. Brüt Satış Gelirleri (Ciro)", Tutar = $"₺{plData.GrossRevenue:N2}", Aciklama = "Dönem içindeki toplam satışlar" },
@@ -615,7 +557,7 @@ public partial class ReportsView : Page
         };
 
         // Grafik & KPI
-        TxtChartTitle.Text = $"⚖️ {plData.PeriodTitle} Finansal Gelir, Gider ve Net Kâr Sütun Grafiği";
+        TxtChartTitle.Text = $"{plData.PeriodTitle} Finansal Gelir, Gider ve Net Kâr Grafiği";
         TxtKpiTotalLabel.Text = "Brüt Satış Geliri";
         TxtKpiTotalValue.Text = $"₺{plData.GrossRevenue:N2}";
         TxtKpiAvgLabel.Text = "Net Kâr Marjı";
@@ -647,7 +589,7 @@ public partial class ReportsView : Page
         decimal maxVal = items.Max(x => x.Value);
         if (maxVal <= 0) maxVal = 1;
 
-        const double maxBarHeight = 150.0;
+        const double maxBarHeight = 125.0;
         const double minBarHeight = 6.0;
 
         foreach (var item in items)
@@ -941,6 +883,7 @@ public partial class ReportsView : Page
                 _selectedReport = "Z";
                 SingleDatePicker.SelectedDate = closure.ClosureDate;
                 UpdateCategoryAndCardsUI();
+                (Window.GetWindow(this) as MainWindow)?.SyncActiveReportSubmenu("Z");
 
                 var zData = await _dataService.GetZReportDataAsync(closure.ClosureDate);
                 if (zData == null)
@@ -1070,6 +1013,7 @@ public partial class ReportsView : Page
                 _activeCategory = "DAILY";
                 _selectedReport = "Z";
                 UpdateCategoryAndCardsUI();
+                (Window.GetWindow(this) as MainWindow)?.SyncActiveReportSubmenu("Z");
                 await RefreshPreviewDataAsync();
                 Mouse.OverrideCursor = null;
 

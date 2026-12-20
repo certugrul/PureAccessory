@@ -62,6 +62,19 @@ public class DatabaseService
     // Supabase PostgreSQL Canlı Bağlantı Bilgisi (ortam değişkeni, AppData\PureAccessory\db.config veya yerel Secrets.Local.cs üzerinden çözülür)
     public static string DefaultSupabaseConnectionString => LocalSecrets.GetConnectionString();
 
+    /// <summary>
+    /// Aktif bağlantı dizesi 'dev' şemasına bağlıysa true döner.
+    /// </summary>
+    public static bool IsDevDatabase
+    {
+        get
+        {
+            var cs = _workingConnectionString ?? DefaultSupabaseConnectionString;
+            return cs.Contains("Search Path=dev", StringComparison.OrdinalIgnoreCase)
+                || cs.Contains("SearchPath=dev", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     private readonly string? _forcedConnectionString;
     private static string? _workingConnectionString;
 

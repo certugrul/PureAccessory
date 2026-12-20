@@ -4,7 +4,7 @@
       Background="{DynamicResource PageBrush}"
       PreviewKeyDown="SalesView_PreviewKeyDown">
 
-    <Grid Margin="10,5,10,20">
+    <Grid Margin="12,8,12,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Üst Başlık & Hızlı İpuçları -->
             <RowDefinition Height="Auto"/> <!-- Gün & Kasa Durum Bilgilendirme Bandı -->
@@ -12,30 +12,34 @@
             <RowDefinition Height="*"/>    <!-- Sepet ve Ödeme Özeti -->
         </Grid.RowDefinitions>
 
-        <!-- ÜST PANEL (Responsive WrapPanel) -->
-        <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
+        <!-- ÜST PANEL (Kompakt Tek Satır + WrapPanel) -->
+        <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="16,10" Margin="0,0,0,8"
                 BorderBrush="#E5DFD5" BorderThickness="1">
-            <StackPanel>
-                <StackPanel>
-                    <TextBlock Text="QR / Barkodlu Hızlı Satış Terminali" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
-                    <TextBlock Text="Ürünleri barkod/QR ile okutun, sepet üzerinde fiyat/indirim uygulayın ve anında satışı tamamlayın" FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="QR / Barkodlu Hızlı Satış Terminali" FontSize="18" FontWeight="SemiBold" Foreground="#1C1917" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="Ürünleri barkod/QR ile okutun, indirim uygulayın ve satışı tamamlayın" FontSize="11.5" Foreground="#6B655E" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0" VerticalAlignment="Center">
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- Telefon Bağlantı Rozeti -->
-                    <Border x:Name="PhoneBadge" Background="#FEF2F2" CornerRadius="8" Padding="12,7" Margin="0,0,10,6" BorderBrush="#FECACA" BorderThickness="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="PhoneBadgeText" Text="Telefon bağlı değil" FontSize="12" FontWeight="SemiBold" Foreground="#B53D2B"/>
+                    <Border x:Name="PhoneBadge" Background="#FEF2F2" CornerRadius="8" Padding="10,6" Margin="0,0,8,0" BorderBrush="#FECACA" BorderThickness="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="PhoneBadgeText" Text="Telefon bağlı değil" FontSize="11.5" FontWeight="SemiBold" Foreground="#B53D2B"/>
                     </Border>
 
                     <!-- Telefonu Bağla Butonu -->
                     <Button Content="Telefonu Barkod Okuyucu Bağla" Click="ConnectPhoneScanner_Click"
-                            Style="{StaticResource GoldButton}" FontSize="12.5"
-                            Padding="16,9" Margin="0,0,0,6" VerticalAlignment="Center"/>
+                            Style="{StaticResource GoldButton}" FontSize="12"
+                            Padding="12,6" VerticalAlignment="Center"/>
                 </WrapPanel>
-            </StackPanel>
+            </Grid>
         </Border>
 
         <!-- GÜN & KASA DURUM BİLGİLENDİRME BANDI -->
-        <Border x:Name="CashStatusBanner" Grid.Row="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,15"
+        <Border x:Name="CashStatusBanner" Grid.Row="1" CornerRadius="10" Padding="14,7" Margin="0,0,0,8"
                 Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1.5">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -45,20 +49,18 @@
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock x:Name="CashStatusIcon" Text="🔴" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="CashStatusTitle" Text="GÜN KAPALI / KASA AÇILIŞI YAPILMADI" FontSize="14" FontWeight="Bold" Foreground="#DC2626" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="CashStatusIcon" Text="🔴" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="CashStatusTitle" Text="GÜN KAPALI / KASA AÇILIŞI YAPILMADI" FontSize="12.5" FontWeight="Bold" Foreground="#DC2626" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock x:Name="CashStatusDesc" Text="Satış yapabilmek ve ürün okutabilmek için önce gün açılışı yapmalı ve başlangıç nakitini belirlemelisiniz." 
-                               FontSize="12" Foreground="#7F1D1D" Margin="24,3,0,0"/>
+                               FontSize="11" Foreground="#7F1D1D" Margin="22,1,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-
-
             </Grid>
         </Border>
 
         <!-- QR / BARKOD OKUMA VE HIZLI ARAMA ÇUBUĞU -->
-        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="18" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
+        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="12,9" Margin="0,0,0,10"
+                BorderBrush="#E5DFD5" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -72,12 +74,12 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBox x:Name="ScanBox" Grid.Column="0" Height="48" FontSize="18" Padding="14,10"
-                             VerticalContentAlignment="Center" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2"
+                    <TextBox x:Name="ScanBox" Grid.Column="0" Height="38" FontSize="15" Padding="10,4"
+                             VerticalContentAlignment="Center" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1.5"
                              KeyDown="ScanBox_KeyDown" ToolTip="QR Kod veya Barkod okutun ya da yazıp Enter'a basın..."/>
 
-                    <Button Grid.Column="1" Content="➕ Ürünü Ekle" Click="AddScannedProduct_Click" Margin="10,0,0,0" Padding="20,10"
-                            Background="{DynamicResource PrimaryBrush}" Foreground="White" FontSize="15" FontWeight="Bold" BorderThickness="0" Cursor="Hand">
+                    <Button Grid.Column="1" Content="Ürünü Ekle" Click="AddScannedProduct_Click" Margin="8,0,0,0" Height="38" Padding="14,0"
+                            Background="{DynamicResource PrimaryBrush}" Foreground="White" FontSize="13" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="8"/>
@@ -85,8 +87,8 @@
                         </Button.Resources>
                     </Button>
 
-                    <Button Grid.Column="2" x:Name="BtnToggleProductMenu" Content="🛍️ Ürün Menüsü (Aç)" Click="ToggleProductMenu_Click" Margin="10,0,0,0" Padding="20,10"
-                            Background="#4F46E5" Foreground="White" FontSize="15" FontWeight="Bold" BorderThickness="0" Cursor="Hand" ToolTip="Tıklayarak ürün seçmek için ürün menüsünü açar/gizler">
+                    <Button Grid.Column="2" x:Name="BtnToggleProductMenu" Content="Ürün Menüsü (Aç)" Click="ToggleProductMenu_Click" Margin="8,0,0,0" Height="38" Padding="14,0"
+                            Background="#4F46E5" Foreground="White" FontSize="13" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" ToolTip="Tıklayarak ürün seçmek için ürün menüsünü açar/gizler">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="8"/>
@@ -96,8 +98,8 @@
                 </Grid>
 
                 <!-- Anlık Bildirim / Geri Bildirim Yazısı -->
-                <TextBlock x:Name="ScanFeedbackText" Grid.Row="1" Margin="4,8,0,0" FontSize="13" FontWeight="SemiBold"
-                           Foreground="#059669" Text="Barkod veya QR okutulduğunda ürün otomatik tanınır."/>
+                <TextBlock x:Name="ScanFeedbackText" Grid.Row="1" Margin="4,5,0,0" FontSize="11.5" FontWeight="SemiBold"
+                           Foreground="#1F6F50" Text="Barkod veya QR okutulduğunda ürün otomatik tanınır."/>
             </Grid>
         </Border>
 
@@ -374,27 +376,24 @@
                 </Grid>
             </Border>
 
-            <!-- SAĞ: SATIŞ ÖZETİ VE ÖDEME KARTI (Scrollsuz, Tam Ekrana Sığan Düzen) -->
-            <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="16" BorderBrush="#E5DFD5" BorderThickness="1">
+            <!-- SAĞ: SATIŞ ÖZETİ VE ÖDEME KARTI (Scrollsuz, Küçük Ekrana Tam Sığan Düzen) -->
+            <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="12,10" BorderBrush="#E5DFD5" BorderThickness="1">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/> <!-- Başlık -->
-                        <RowDefinition Height="Auto"/> <!-- İşlem Tarihi -->
+                        <RowDefinition Height="Auto"/> <!-- Başlık + Tarih -->
                         <RowDefinition Height="Auto"/> <!-- Fiş İndirimi -->
                         <RowDefinition Height="Auto"/> <!-- Tutar Satırları -->
                         <RowDefinition Height="*"/>    <!-- Esnek Boşluk -->
                         <RowDefinition Height="Auto"/> <!-- Aksiyon Butonları -->
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Satış Özeti" FontSize="17" FontWeight="SemiBold" Foreground="#1C1917" Margin="0,0,0,10"/>
-
-                    <!-- İşlem Tarihi -->
-                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                        <Grid Margin="0,0,0,4">
-                            <TextBlock Text="İşlem Tarihi" FontSize="11.5" FontWeight="SemiBold" Foreground="#57534E" VerticalAlignment="Center"/>
-                            <TextBlock Text="Fiş Dökümü (F6)" FontSize="11" FontWeight="SemiBold" Foreground="#8C6B23" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    <!-- Başlık + İşlem Tarihi -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <Grid Margin="0,0,0,5">
+                            <TextBlock Text="Satış Özeti" FontSize="15" FontWeight="SemiBold" Foreground="#1C1917" VerticalAlignment="Center"/>
+                            <TextBlock Text="Fiş Dökümü (F6)" FontSize="10.5" FontWeight="SemiBold" Foreground="#8C6B23" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
-                        <Border x:Name="BtnSaleSessionDateCard" Background="#FAF8F4" BorderBrush="#E5DFD5" BorderThickness="1" CornerRadius="8" Padding="10,7"
+                        <Border x:Name="BtnSaleSessionDateCard" Background="#FAF8F4" BorderBrush="#E5DFD5" BorderThickness="1" CornerRadius="8" Padding="8,5"
                                 Cursor="Hand" MouseLeftButtonDown="SaleSessionDate_Click" ToolTip="Tıklayarak bu günün fiş dökümünü görüntüleyin">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -402,53 +401,53 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtSaleSessionDate" Text="08.10.2026" FontSize="13.5" FontWeight="Bold" Foreground="#1C1917"/>
-                                    <TextBlock x:Name="TxtSaleSessionInfo" Text="Günün Fiş Dökümünü Gör" FontSize="10" FontWeight="SemiBold" Foreground="#6B655E"/>
+                                    <TextBlock x:Name="TxtSaleSessionDate" Text="08.10.2026" FontSize="12.5" FontWeight="Bold" Foreground="#1C1917"/>
+                                    <TextBlock x:Name="TxtSaleSessionInfo" Text="Günün Fiş Dökümünü Gör" FontSize="9.5" FontWeight="SemiBold" Foreground="#6B655E"/>
                                 </StackPanel>
-                                <Border Grid.Column="1" Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
-                                    <TextBlock Text="Fişler" FontSize="10.5" FontWeight="SemiBold" Foreground="#8C6B23"/>
+                                <Border Grid.Column="1" Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="5" Padding="7,3" VerticalAlignment="Center">
+                                    <TextBlock Text="Fişler" FontSize="10" FontWeight="SemiBold" Foreground="#8C6B23"/>
                                 </Border>
                             </Grid>
                         </Border>
                     </StackPanel>
 
                     <!-- GENEL FİŞ İNDİRİMİ KUTUSU -->
-                    <Border Grid.Row="2" Background="#FDFBF5" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                    <Border Grid.Row="1" Background="#FDFBF5" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,0,0,8">
                         <StackPanel>
-                            <Grid Margin="0,0,0,5">
-                                <TextBlock Text="Fiş İndirimi (Genel)" FontSize="11.5" FontWeight="SemiBold" Foreground="#8C6B23" VerticalAlignment="Center"/>
+                            <Grid Margin="0,0,0,4">
+                                <TextBlock Text="Fiş İndirimi (Genel)" FontSize="11" FontWeight="SemiBold" Foreground="#8C6B23" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <RadioButton x:Name="RbReceiptDiscAmount" Content="₺" IsChecked="True" Checked="ReceiptDiscountType_Changed"
-                                                 FontSize="11" FontWeight="Bold" Foreground="#57534E" Margin="0,0,8,0" Cursor="Hand"/>
+                                                 FontSize="10.5" FontWeight="Bold" Foreground="#57534E" Margin="0,0,8,0" Cursor="Hand"/>
                                     <RadioButton x:Name="RbReceiptDiscPercent" Content="%" Checked="ReceiptDiscountType_Changed"
-                                                 FontSize="11" FontWeight="Bold" Foreground="#57534E" Cursor="Hand"/>
+                                                 FontSize="10.5" FontWeight="Bold" Foreground="#57534E" Cursor="Hand"/>
                                 </StackPanel>
                             </Grid>
 
-                            <Grid Margin="0,0,0,6">
+                            <Grid Margin="0,0,0,5">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBox x:Name="TxtReceiptDiscount" Grid.Column="0" Height="30" FontSize="13" FontWeight="Bold"
-                                         Padding="8,2" VerticalContentAlignment="Center" BorderBrush="#DCD5C9"
+                                <TextBox x:Name="TxtReceiptDiscount" Grid.Column="0" Height="28" FontSize="12.5" FontWeight="Bold"
+                                         Padding="7,1" VerticalContentAlignment="Center" BorderBrush="#DCD5C9"
                                          TextChanged="ReceiptDiscount_TextChanged" ToolTip="Tüm fişe genel indirim uygulayın"/>
-                                <Button Grid.Column="1" Content="Sıfırla" Click="ClearReceiptDiscount_Click" Margin="6,0,0,0" Padding="9,4"
+                                <Button Grid.Column="1" Content="Sıfırla" Click="ClearReceiptDiscount_Click" Margin="6,0,0,0" Padding="8,3"
                                         Background="#FEF2F2" Foreground="#B53D2B" BorderBrush="#FECACA" BorderThickness="1"
-                                        FontWeight="SemiBold" FontSize="11" Cursor="Hand">
-                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
+                                        FontWeight="SemiBold" FontSize="10.5" Cursor="Hand">
+                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                 </Button>
                             </Grid>
 
                             <WrapPanel Orientation="Horizontal">
                                 <WrapPanel.Resources>
                                     <Style TargetType="Button">
-                                        <Setter Property="Margin" Value="0,0,4,3"/>
-                                        <Setter Property="Padding" Value="7,2"/>
+                                        <Setter Property="Margin" Value="0,0,4,2"/>
+                                        <Setter Property="Padding" Value="6,2"/>
                                         <Setter Property="Background" Value="#FAF1DC"/>
                                         <Setter Property="Foreground" Value="#8C6B23"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                        <Setter Property="FontSize" Value="10.5"/>
+                                        <Setter Property="FontSize" Value="10"/>
                                         <Setter Property="BorderThickness" Value="0"/>
                                         <Setter Property="Cursor" Value="Hand"/>
                                         <Setter Property="Template">
@@ -473,44 +472,42 @@
                     </Border>
 
                     <!-- Tutar Satırları -->
-                    <Border Grid.Row="3" Background="#F7F5F0" BorderBrush="#E5DFD5" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <Border Grid.Row="2" Background="#F7F5F0" BorderBrush="#E5DFD5" BorderThickness="1" CornerRadius="10" Padding="10,8">
                         <StackPanel>
-                            <Grid Margin="0,0,0,4">
-                                <TextBlock Text="Brüt Ara Toplam" Foreground="#6B655E" FontSize="12"/>
-                                <TextBlock x:Name="SubTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1C1917" FontSize="12"/>
+                            <Grid Margin="0,0,0,3">
+                                <TextBlock Text="Brüt Ara Toplam" Foreground="#6B655E" FontSize="11.5"/>
+                                <TextBlock x:Name="SubTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1C1917" FontSize="11.5"/>
                             </Grid>
 
-                            <Grid x:Name="RowLineDiscounts" Margin="0,0,0,4" Visibility="Collapsed">
-                                <TextBlock Text="Ürün İndirimleri" Foreground="#B53D2B" FontSize="11.5"/>
-                                <TextBlock x:Name="LineDiscountsText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#B53D2B" FontSize="11.5"/>
+                            <Grid x:Name="RowLineDiscounts" Margin="0,0,0,3" Visibility="Collapsed">
+                                <TextBlock Text="Ürün İndirimleri" Foreground="#B53D2B" FontSize="11"/>
+                                <TextBlock x:Name="LineDiscountsText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#B53D2B" FontSize="11"/>
                             </Grid>
 
-                            <Grid x:Name="RowReceiptDiscount" Margin="0,0,0,4" Visibility="Collapsed">
-                                <TextBlock Text="Fiş İndirimi" Foreground="#B53D2B" FontSize="11.5"/>
-                                <TextBlock x:Name="ReceiptDiscountText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#B53D2B" FontSize="11.5"/>
+                            <Grid x:Name="RowReceiptDiscount" Margin="0,0,0,3" Visibility="Collapsed">
+                                <TextBlock Text="Fiş İndirimi" Foreground="#B53D2B" FontSize="11"/>
+                                <TextBlock x:Name="ReceiptDiscountText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#B53D2B" FontSize="11"/>
                             </Grid>
 
-                            <Grid Margin="0,0,0,8">
-                                <TextBlock Text="Toplam KDV" Foreground="#6B655E" FontSize="12"/>
-                                <TextBlock x:Name="VatTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1C1917" FontSize="12"/>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="Toplam KDV" Foreground="#6B655E" FontSize="11.5"/>
+                                <TextBlock x:Name="VatTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1C1917" FontSize="11.5"/>
                             </Grid>
 
-                            <Separator Background="#E5DFD5" Margin="0,0,0,8"/>
+                            <Separator Background="#E5DFD5" Margin="0,0,0,6"/>
 
                             <Grid>
-                                <TextBlock Text="GENEL TOPLAM" FontWeight="Bold" FontSize="12.5" Foreground="#1C1917" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="GrandTotalText" Text="₺0,00" HorizontalAlignment="Right" FontSize="24" FontWeight="Bold" Foreground="#1C1917"/>
+                                <TextBlock Text="GENEL TOPLAM" FontWeight="Bold" FontSize="12" Foreground="#1C1917" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="GrandTotalText" Text="₺0,00" HorizontalAlignment="Right" FontSize="20" FontWeight="Bold" Foreground="#1C1917"/>
                             </Grid>
                         </StackPanel>
                     </Border>
 
                     <!-- Alt Aksiyon Butonları -->
-                    <StackPanel Grid.Row="5" Margin="0,10,0,0">
-                        <TextBlock Text="Ödeme türü onay penceresinde seçilir." FontSize="11" Foreground="#6B655E" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-
+                    <StackPanel Grid.Row="4" Margin="0,8,0,0">
                         <Button x:Name="BtnCompleteSale" Content="Satışı Tamamla" Click="CompleteSale_Click"
-                                Background="#1F6F50" Foreground="White" FontSize="15" FontWeight="SemiBold"
-                                Padding="0,13" BorderThickness="0" Cursor="Hand">
+                                Background="#1F6F50" Foreground="White" FontSize="14" FontWeight="SemiBold"
+                                Padding="0,10" BorderThickness="0" Cursor="Hand">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="8"/>
@@ -518,9 +515,9 @@
                             </Button.Resources>
                         </Button>
 
-                        <Button x:Name="BtnCancelReceiptBottom" Content="Fişi İptal Et (F4)" Click="CancelReceipt_Click" Margin="0,8,0,0"
+                        <Button x:Name="BtnCancelReceiptBottom" Content="Fişi İptal Et (F4)" Click="CancelReceipt_Click" Margin="0,6,0,0"
                                 Background="#FEF2F2" Foreground="#B53D2B" BorderBrush="#FECACA" BorderThickness="1"
-                                FontSize="12.5" FontWeight="SemiBold" Padding="0,9" Cursor="Hand" ToolTip="Açık fişi tamamen iptal eder (Kısayol: F4)">
+                                FontSize="12" FontWeight="SemiBold" Padding="0,7" Cursor="Hand" ToolTip="Açık fişi tamamen iptal eder (Kısayol: F4)">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="8"/>

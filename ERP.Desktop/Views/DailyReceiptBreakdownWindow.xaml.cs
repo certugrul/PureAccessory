@@ -11,6 +11,7 @@ public partial class DailyReceiptBreakdownWindow : Window
     private readonly SalesService _salesService;
     private readonly PdfReportService _pdfReportService;
     private DateTime _targetDate;
+    private DateTime _maxAllowedDate = DateTime.Today;
     private DailyReceiptBreakdownData? _data;
     private bool _isLoading = false;
 
@@ -23,7 +24,25 @@ public partial class DailyReceiptBreakdownWindow : Window
         _targetDate = (initialDate ?? DateTime.Today).Date;
         SelectedDatePicker.SelectedDate = _targetDate;
 
-        Loaded += async (s, e) => await LoadDataAsync();
+        Loaded += async (s, e) =>
+        {
+            _maxAllowedDate = await _salesService.GetMaxReceiptViewDateAsync();
+            SelectedDatePicker.DisplayDateEnd = _maxAllowedDate;
+            if (_targetDate > _maxAllowedDate)
+            {
+                _targetDate = _maxAllowedDate;
+            }
+            UpdateNextDayButtonState();
+            await LoadDataAsync();
+        };
+    }
+
+    private void UpdateNextDayButtonState()
+    {
+        if (BtnNextDay == null) return;
+        bool canAdvance = _targetDate < _maxAllowedDate;
+        BtnNextDay.IsEnabled = canAdvance;
+        BtnNextDay.Opacity = canAdvance ? 1.0 : 0.35;
     }
 
     public async Task LoadDataAsync()
@@ -33,6 +52,12 @@ public partial class DailyReceiptBreakdownWindow : Window
 
         try
         {
+            if (_targetDate > _maxAllowedDate)
+            {
+                _targetDate = _maxAllowedDate;
+            }
+            UpdateNextDayButtonState();
+
             TxtActiveDateHeader.Text = _targetDate.ToString("dd.MM.yyyy");
             if (SelectedDatePicker.SelectedDate?.Date != _targetDate)
             {
@@ -199,25 +224,43 @@ public partial class DailyReceiptBreakdownWindow : Window
 
     private async void NextDay_Click(object sender, RoutedEventArgs e)
     {
-        _targetDate = _targetDate.AddDays(1);
+        if (_targetDate >= _maxAllowedDate)
+        {
+            UpdateNextDayButtonState();
+            return;
+        }
+        var next = _targetDate.AddDays(1);
+        _targetDate = next > _maxAllowedDate ? _maxAllowedDate : next;
         SelectedDatePicker.SelectedDate = _targetDate;
+        UpdateNextDayButtonState();
         await LoadDataAsync();
     }
 
     private async void Today_Click(object sender, RoutedEventArgs e)
     {
-        _targetDate = DateTime.Today;
+        _targetDate = DateTime.Today > _maxAllowedDate ? _maxAllowedDate : DateTime.Today;
         SelectedDatePicker.SelectedDate = _targetDate;
+        UpdateNextDayButtonState();
         await LoadDataAsync();
     }
 
     private async void SelectedDatePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isLoading) return;
-        if (SelectedDatePicker.SelectedDate.HasValue && SelectedDatePicker.SelectedDate.Value.Date != _targetDate)
+        if (SelectedDatePicker.SelectedDate.HasValue)
         {
-            _targetDate = SelectedDatePicker.SelectedDate.Value.Date;
-            await LoadDataAsync();
+            var picked = SelectedDatePicker.SelectedDate.Value.Date;
+            if (picked > _maxAllowedDate)
+            {
+                picked = _maxAllowedDate;
+                SelectedDatePicker.SelectedDate = _maxAllowedDate;
+            }
+            if (picked != _targetDate)
+            {
+                _targetDate = picked;
+                UpdateNextDayButtonState();
+                await LoadDataAsync();
+            }
         }
     }
 

@@ -95,8 +95,9 @@
           </Grid>
         </Border>
 
-        <!-- 3. NAVİGASYON LİSTESİ (Scroll Yok, Tek Tip Vektör İkonlar) -->
-        <StackPanel x:Name="NavStackPanel" Grid.Row="2" Margin="0,4,0,4">
+        <!-- 3. NAVİGASYON LİSTESİ (Alt Menüler Açıldığında Otomatik Kaydırılabilir) -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="NavStackPanel" Margin="0,4,0,4">
           <Button x:Name="BtnNavDashboard" Click="Dashboard_Click" Style="{StaticResource NavButton}" ToolTip="Yönetim Paneli">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
@@ -188,14 +189,59 @@
           </Button>
 
           <Button x:Name="BtnNavReports" Click="Reports_Click" Style="{StaticResource NavButton}" ToolTip="Raporlar">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
-                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                    Data="M4,20 V12 M10,20 V6 M16,20 V10 M22,20 H2"/>
-              <TextBlock x:Name="LblNavReports" Text="Raporlar" Margin="12,0,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Data="M4,20 V12 M10,20 V6 M16,20 V10 M22,20 H2"/>
+                <TextBlock x:Name="LblNavReports" Text="Raporlar" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              </StackPanel>
+              <TextBlock x:Name="ChevronNavReports" Grid.Column="1" Text="▸" FontSize="11" Foreground="#A8A29E" VerticalAlignment="Center" Margin="4,0,2,0"/>
+            </Grid>
           </Button>
+
+          <!-- Raporlar Açılır Alt Menüsü -->
+          <StackPanel x:Name="ReportsSubMenuPanel" Visibility="Collapsed" Margin="0,1,0,4">
+            <Button x:Name="BtnSubReportsDaily" Click="ToggleReportsDaily_Click" Style="{StaticResource SubNavGroupButton}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Günlük Raporlar" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ChevronReportsDaily" Grid.Column="1" Text="▾" FontSize="10" Foreground="#A8A29E" VerticalAlignment="Center"/>
+              </Grid>
+            </Button>
+            <StackPanel x:Name="ReportsDailySubPanel" Visibility="Visible">
+              <Button x:Name="BtnSubRepZ" Content="Z Raporu" Tag="Z" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+              <Button x:Name="BtnSubRepX" Content="X Raporu" Tag="X" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+            </StackPanel>
+
+            <Button x:Name="BtnSubReportsGeneral" Click="ToggleReportsGeneral_Click" Style="{StaticResource SubNavGroupButton}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Genel Raporlar" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ChevronReportsGeneral" Grid.Column="1" Text="▸" FontSize="10" Foreground="#A8A29E" VerticalAlignment="Center"/>
+              </Grid>
+            </Button>
+            <StackPanel x:Name="ReportsGeneralSubPanel" Visibility="Collapsed">
+              <Button x:Name="BtnSubRepSales" Content="Detaylı Satış" Tag="SALES" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+              <Button x:Name="BtnSubRepMonthly" Content="Aylık Ciro" Tag="MONTHLY_SALES" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+              <Button x:Name="BtnSubRepYearly" Content="Yıllık Ciro" Tag="YEARLY_SALES" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+              <Button x:Name="BtnSubRepProducts" Content="Aylık Ürün" Tag="MONTHLY_PRODUCTS" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+              <Button x:Name="BtnSubRepPL" Content="Kâr / Zarar" Tag="PROFIT_LOSS" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+            </StackPanel>
+
+            <Button x:Name="BtnSubRepArchive" Content="Gün Sonu Arşivi" Tag="ARCHIVE" Margin="18,3,8,1" Click="ReportSubItem_Click" Style="{StaticResource SubNavItemButton}"/>
+          </StackPanel>
 
           <Button x:Name="BtnNavUsers" Click="Users_Click" Style="{StaticResource NavButton}" ToolTip="Kullanıcı Yönetimi">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -207,6 +253,7 @@
             </StackPanel>
           </Button>
         </StackPanel>
+        </ScrollViewer>
 
         <!-- 4. ALT AYARLAR & SÜRÜM ŞERİDİ -->
         <Border Grid.Row="3" BorderBrush="#26211D" BorderThickness="0,1,0,0" Padding="8,10">

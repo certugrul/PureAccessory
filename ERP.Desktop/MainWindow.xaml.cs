@@ -270,6 +270,66 @@ public partial class MainWindow : Window
                 btn.Tag = isActive ? "Active" : null;
             }
         }
+
+        if (activePage is not ReportsView && ReportsSubMenuPanel != null)
+        {
+            ReportsSubMenuPanel.Visibility = Visibility.Collapsed;
+            if (ChevronNavReports != null) ChevronNavReports.Text = "▸";
+        }
+    }
+
+    private string _activeReportSection = "Z";
+
+    public void SyncActiveReportSubmenu(string sectionKey)
+    {
+        _activeReportSection = sectionKey;
+        if (ReportsSubMenuPanel != null && !_isSidebarCollapsed)
+        {
+            ReportsSubMenuPanel.Visibility = Visibility.Visible;
+            if (ChevronNavReports != null) ChevronNavReports.Text = "▾";
+        }
+
+        bool isDaily = sectionKey is "Z" or "X";
+        bool isGeneral = sectionKey is "SALES" or "MONTHLY_SALES" or "YEARLY_SALES" or "MONTHLY_PRODUCTS" or "PROFIT_LOSS";
+
+        if (isDaily)
+        {
+            if (ReportsDailySubPanel != null) ReportsDailySubPanel.Visibility = Visibility.Visible;
+            if (ChevronReportsDaily != null) ChevronReportsDaily.Text = "▾";
+            if (ReportsGeneralSubPanel != null) ReportsGeneralSubPanel.Visibility = Visibility.Collapsed;
+            if (ChevronReportsGeneral != null) ChevronReportsGeneral.Text = "▸";
+        }
+        else if (isGeneral)
+        {
+            if (ReportsGeneralSubPanel != null) ReportsGeneralSubPanel.Visibility = Visibility.Visible;
+            if (ChevronReportsGeneral != null) ChevronReportsGeneral.Text = "▾";
+            if (ReportsDailySubPanel != null) ReportsDailySubPanel.Visibility = Visibility.Collapsed;
+            if (ChevronReportsDaily != null) ChevronReportsDaily.Text = "▸";
+        }
+
+        // Tag değerini koruyarak aktif alt öğe görünümünü güncelle
+        var keys = new (Button? Btn, string Key)[]
+        {
+            (BtnSubRepZ, "Z"),
+            (BtnSubRepX, "X"),
+            (BtnSubRepSales, "SALES"),
+            (BtnSubRepMonthly, "MONTHLY_SALES"),
+            (BtnSubRepYearly, "YEARLY_SALES"),
+            (BtnSubRepProducts, "MONTHLY_PRODUCTS"),
+            (BtnSubRepPL, "PROFIT_LOSS"),
+            (BtnSubRepArchive, "ARCHIVE")
+        };
+        foreach (var (b, k) in keys)
+        {
+            if (b == null) continue;
+            b.Foreground = k == sectionKey
+                ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C49A45"))
+                : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A8A29E"));
+            b.Background = k == sectionKey
+                ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#26211D"))
+                : Brushes.Transparent;
+            b.FontWeight = k == sectionKey ? FontWeights.SemiBold : FontWeights.Medium;
+        }
     }
 
     private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
@@ -307,6 +367,12 @@ public partial class MainWindow : Window
         if (BadgeUserRole != null) BadgeUserRole.Visibility = textVis;
         if (UserInfoPanel != null) UserInfoPanel.Visibility = textVis;
         if (VersionBadgeBorder != null) VersionBadgeBorder.Visibility = textVis;
+        if (ChevronNavReports != null) ChevronNavReports.Visibility = textVis;
+        if (_isSidebarCollapsed && ReportsSubMenuPanel != null)
+        {
+            ReportsSubMenuPanel.Visibility = Visibility.Collapsed;
+            if (ChevronNavReports != null) ChevronNavReports.Text = "▸";
+        }
 
         TextBlock?[] labels =
         {
@@ -474,7 +540,8 @@ public partial class MainWindow : Window
             if (TxtBrandTitle != null) TxtBrandTitle.Text = settings.StoreName;
             if (TxtBrandSubtitle != null) TxtBrandSubtitle.Text = settings.StoreSubtitle;
             if (TxtSidebarVersion != null) TxtSidebarVersion.Text = $"v{curVer}";
-            Title = $"{settings.StoreName} — {settings.StoreSubtitle} (v{curVer})";
+            var devTag = DatabaseService.IsDevDatabase ? " [DEV DB]" : "";
+            Title = $"{settings.StoreName} — {settings.StoreSubtitle} (v{curVer}){devTag}";
 
             // Kompakt Mod & Açılır/Kapanır Sidebar Genişliği
             ApplySidebarState();
@@ -507,7 +574,65 @@ public partial class MainWindow : Window
         }
     }
     private void Invoices_Click(object s, RoutedEventArgs e) => NavigateToPage<InvoicesView>();
-    private void Reports_Click(object s, RoutedEventArgs e) => NavigateToPage<ReportsView>();
+    private void Reports_Click(object s, RoutedEventArgs e)
+    {
+        if (_isSidebarCollapsed)
+        {
+            _isSidebarCollapsed = false;
+            ApplySidebarState(animate: true);
+        }
+
+        if (MainFrame.Content is ReportsView)
+        {
+            bool isOpen = ReportsSubMenuPanel.Visibility == Visibility.Visible;
+            ReportsSubMenuPanel.Visibility = isOpen ? Visibility.Collapsed : Visibility.Visible;
+            ChevronNavReports.Text = isOpen ? "▸" : "▾";
+            return;
+        }
+
+        NavigateToPage<ReportsView>();
+        if (MainFrame.Content is ReportsView rv)
+        {
+            SyncActiveReportSubmenu(_activeReportSection);
+            rv.SelectSectionFromSidebar(_activeReportSection);
+        }
+    }
+
+    private void ToggleReportsDaily_Click(object s, RoutedEventArgs e)
+    {
+        bool show = ReportsDailySubPanel.Visibility != Visibility.Visible;
+        ReportsDailySubPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ChevronReportsDaily.Text = show ? "▾" : "▸";
+        if (show)
+        {
+            ReportsGeneralSubPanel.Visibility = Visibility.Collapsed;
+            ChevronReportsGeneral.Text = "▸";
+        }
+    }
+
+    private void ToggleReportsGeneral_Click(object s, RoutedEventArgs e)
+    {
+        bool show = ReportsGeneralSubPanel.Visibility != Visibility.Visible;
+        ReportsGeneralSubPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ChevronReportsGeneral.Text = show ? "▾" : "▸";
+        if (show)
+        {
+            ReportsDailySubPanel.Visibility = Visibility.Collapsed;
+            ChevronReportsDaily.Text = "▸";
+        }
+    }
+
+    private void ReportSubItem_Click(object s, RoutedEventArgs e)
+    {
+        if (s is not Button btn || btn.Tag is not string sectionKey) return;
+        _activeReportSection = sectionKey;
+        NavigateToPage<ReportsView>();
+        SyncActiveReportSubmenu(sectionKey);
+        if (MainFrame.Content is ReportsView rv)
+        {
+            rv.SelectSectionFromSidebar(sectionKey);
+        }
+    }
     private void Users_Click(object s, RoutedEventArgs e)
     {
         try

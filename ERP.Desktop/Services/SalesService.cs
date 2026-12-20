@@ -264,6 +264,33 @@ public class SalesService
         }
     }
 
+    public async Task<DateTime> GetMaxReceiptViewDateAsync()
+    {
+        try
+        {
+            if (await _dbService.TestConnectionAsync())
+            {
+                await using var conn = _dbService.CreateConnection();
+                await conn.OpenAsync();
+                var sql = @"
+                    SELECT GREATEST(
+                        COALESCE((SELECT MAX(SaleDate)::date FROM Sales), DATE '2000-01-01'),
+                        COALESCE((SELECT MAX(ClosureDate)::date FROM Closures), DATE '2000-01-01'),
+                        COALESCE((SELECT MAX(SessionDate)::date FROM CashSessions WHERE Status = 'Açık'), DATE '2000-01-01')
+                    );";
+                await using var cmd = conn.CreateCommand(sql);
+                var res = await cmd.ExecuteScalarAsync();
+                if (res != null && res != DBNull.Value)
+                {
+                    var dt = Convert.ToDateTime(res).Date;
+                    if (dt.Year > 2000) return dt;
+                }
+            }
+        }
+        catch { }
+        return DateTime.Today;
+    }
+
     public async Task<List<Sale>> GetSalesForDateAsync(DateTime date)
     {
         var start = date.Date;
