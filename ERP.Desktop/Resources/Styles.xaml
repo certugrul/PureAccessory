@@ -265,4 +265,57 @@
       </Trigger>
     </Style.Triggers>
   </Style>
+
+  <!-- Atelier DataGrid Başlık Stili -->
+  <Style x:Key="AtelierDataGridHeaderStyle" TargetType="DataGridColumnHeader">
+    <Setter Property="Background" Value="#F7F5F0"/>
+    <Setter Property="Foreground" Value="#57534E"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="BorderBrush" Value="#E5DFD5"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+
+  <!-- Atelier DataGrid Hücre Stili -->
+  <Style x:Key="AtelierDataGridCellStyle" TargetType="DataGridCell">
+    <Setter Property="Padding" Value="10,4"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="#1C1917"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+            <ContentPresenter VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#1C1917"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Atelier DataGrid Satır Stili -->
+  <Style x:Key="AtelierDataGridRowStyle" TargetType="DataGridRow">
+    <Setter Property="Background" Value="White"/>
+    <Setter Property="Foreground" Value="#1C1917"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="#FAF8F4"/>
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="#FAF1DC"/>
+        <Setter Property="Foreground" Value="#1C1917"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
 </ResourceDictionary>

@@ -117,48 +117,95 @@
         <!-- 4. FATURA TABLOSU -->
         <Border Grid.Row="3" Background="White" CornerRadius="12" Padding="12" BorderBrush="#E2E8F0" BorderThickness="1">
             <DataGrid x:Name="InvoicesGrid" AutoGenerateColumns="False" Background="White"
-                      BorderBrush="#E2E8F0" BorderThickness="1" RowHeight="42" ColumnHeaderHeight="38"
-                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F1F5F9"
+                      BorderBrush="#E5DFD5" BorderThickness="1" RowHeight="50"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2EFE9"
                       HeadersVisibility="Column" CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single"
+                      ColumnHeaderStyle="{StaticResource AtelierDataGridHeaderStyle}"
+                      CellStyle="{StaticResource AtelierDataGridCellStyle}"
+                      RowStyle="{StaticResource AtelierDataGridRowStyle}"
                       EnableRowVirtualization="True"
                       EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True"
                       VirtualizingPanel.VirtualizationMode="Recycling"
-                      ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                <DataGrid.Resources>
-                    <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="#F8FAFC"/>
-                        <Setter Property="Foreground" Value="#475569"/>
-                        <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="FontSize" Value="13"/>
-                        <Setter Property="Padding" Value="10,0"/>
-                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                        <Setter Property="BorderBrush" Value="#E2E8F0"/>
-                    </Style>
-                </DataGrid.Resources>
+                      ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Fatura No" Binding="{Binding InvoiceNo}" Width="130"/>
-                    <DataGridTextColumn Header="Tür" Binding="{Binding Type}" Width="120"/>
-                    <DataGridTextColumn Header="Tarih" Binding="{Binding FormattedDate}" Width="100"/>
-                    <DataGridTextColumn Header="Tedarikçi / Cari Ünvanı" Binding="{Binding SupplierOrCustomer}" Width="*" MinWidth="150"/>
-                    <DataGridTextColumn Header="Giriş Deposu" Binding="{Binding WarehouseName}" Width="130"/>
-                    <DataGridTextColumn Header="Kalem / Adet" Binding="{Binding SummaryText}" Width="140"/>
-                    <DataGridTextColumn Header="Genel Toplam" Binding="{Binding FormattedGrandTotal}" Width="120"/>
-                    <DataGridTextColumn Header="Ödeme Durumu" Binding="{Binding PaymentSummaryText}" Width="170"/>
+                    <DataGridTemplateColumn Header="Fatura" Width="1.3*" SortMemberPath="InvoiceNo">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding InvoiceNo}" FontWeight="Bold" FontSize="12" Foreground="#1C1917"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding FormattedDate, Mode=OneWay}" Foreground="#6B655E"/>
+                                        <Run Text=" · " Foreground="#A8A29E"/>
+                                        <Run Text="{Binding Type, Mode=OneWay}" Foreground="#8C6B23" FontWeight="SemiBold"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
 
-                    <DataGridTemplateColumn Header="İşlemler" Width="160">
+                    <DataGridTemplateColumn Header="Cari &amp; Depo" Width="1.9*" SortMemberPath="SupplierOrCustomer">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel.ToolTip>
+                                        <TextBlock>
+                                            <Run Text="{Binding SupplierOrCustomer, Mode=OneWay}" FontWeight="Bold"/>
+                                            <LineBreak/>
+                                            <Run Text="Depo: "/>
+                                            <Run Text="{Binding WarehouseName, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel.ToolTip>
+                                    <TextBlock Text="{Binding SupplierOrCustomer}" FontWeight="SemiBold" FontSize="12" Foreground="#1C1917"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding WarehouseName}" FontSize="11" Foreground="#6B655E" Margin="0,2,0,0"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Kalem" Width="0.95*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding SummaryText}" FontSize="11.5" Foreground="#44403C"
+                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding SummaryText}" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Toplam" Width="0.9*" SortMemberPath="GrandTotal">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding FormattedGrandTotal}" FontWeight="Bold" FontSize="12.5" Foreground="#1C1917"
+                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding FormattedGrandTotal}" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Ödeme Durumu" Width="1.15*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding PaymentSummaryText}" FontSize="11.5"
+                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding PaymentSummaryText}" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="İşlemler" Width="106">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="🔍 Detay" Click="ViewDetails_Click" Padding="6,2" Margin="0,0,6,0"
-                                            Background="#EFF6FF" Foreground="#2563EB" FontWeight="SemiBold"
+                                    <Button Content="Detay" Click="ViewDetails_Click" Padding="7,3" Margin="0,0,4,0" FontSize="11.5"
+                                            Background="#F3F1EC" Foreground="#1C1917" FontWeight="SemiBold"
                                             BorderThickness="0" Cursor="Hand">
-                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                     </Button>
-                                    <Button Content="🗑️ Sil" Click="DeleteInvoice_Click" Padding="6,2"
-                                            Background="#FEF2F2" Foreground="#DC2626" FontWeight="SemiBold"
+                                    <Button Content="Sil" Click="DeleteInvoice_Click" Padding="7,3" FontSize="11.5"
+                                            Background="#FEF2F2" Foreground="#B53D2B" FontWeight="SemiBold"
                                             BorderThickness="0" Cursor="Hand" ToolTip="Faturayı sil, stok ve ödemeleri geri al">
-                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                     </Button>
                                 </StackPanel>
                             </DataTemplate>

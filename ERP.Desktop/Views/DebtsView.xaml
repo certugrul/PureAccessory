@@ -138,51 +138,123 @@
 
                         <!-- DataGrid -->
                         <DataGrid Grid.Row="1" x:Name="DgDebts" AutoGenerateColumns="False" CanUserAddRows="False"
-                                  IsReadOnly="True" BorderBrush="#E2E8F0" BorderThickness="1"
-                                  GridLinesVisibility="Horizontal" HeadersVisibility="Column"
-                                  Background="White" RowHeight="42" FontSize="12"
+                                  IsReadOnly="True" BorderBrush="#E5DFD5" BorderThickness="1"
+                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2EFE9" HeadersVisibility="Column"
+                                  Background="White" RowHeight="52" FontSize="12"
+                                  ColumnHeaderStyle="{StaticResource AtelierDataGridHeaderStyle}"
+                                  CellStyle="{StaticResource AtelierDataGridCellStyle}"
+                                  RowStyle="{StaticResource AtelierDataGridRowStyle}"
                                   EnableRowVirtualization="True"
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Başlık / Borç Adı" Binding="{Binding Title}" Width="1.4*" FontWeight="Bold"/>
-                                <DataGridTextColumn Header="Kurum / Alacaklı" Binding="{Binding Creditor}" Width="1.1*"/>
-                                <DataGridTextColumn Header="Tür" Binding="{Binding DebtType}" Width="110"/>
-                                <DataGridTextColumn Header="Bağlı Hesap" Binding="{Binding BankAccountName}" Width="120"/>
-                                <DataGridTextColumn Header="Kalan Anapara" Binding="{Binding FormattedPrincipal}" Width="110" FontWeight="SemiBold"/>
-                                <DataGridTextColumn Header="Birikmiş Faiz" Binding="{Binding FormattedAccruedInterest}" Width="95" Foreground="#D97706"/>
-                                <DataGridTextColumn Header="Birikmiş Vergi" Binding="{Binding FormattedAccruedTax}" Width="95" Foreground="#D97706"/>
-                                <DataGridTextColumn Header="Toplam Borç" Binding="{Binding FormattedTotalPayable}" Width="115" FontWeight="Bold" Foreground="#DC2626"/>
-                                <DataGridTextColumn Header="Aylık Faiz %" Binding="{Binding InterestRate, StringFormat='%{0:N2}'}" Width="85"/>
-                                <DataGridTextColumn Header="Vade Günü" Binding="{Binding DayOfMonth, StringFormat='Ayın {0}. Günü'}" Width="95"/>
-                                <DataGridTextColumn Header="Durum" Binding="{Binding StatusBadge}" Width="160"/>
-
-                                <!-- İşlem Butonları -->
-                                <DataGridTemplateColumn Header="İşlemler" Width="180">
+                                <DataGridTemplateColumn Header="Borç &amp; Kurum" Width="2.0*" SortMemberPath="Title">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Button Content="💳 Öde" Click="DebtPayRow_Click" Tag="{Binding}"
-                                                        Background="#059669" Foreground="White" FontWeight="Bold" FontSize="11"
-                                                        Padding="8,4" Margin="0,0,4,0" Cursor="Hand" BorderThickness="0">
-                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <StackPanel.ToolTip>
+                                                    <TextBlock>
+                                                        <Run Text="{Binding Title, Mode=OneWay}" FontWeight="Bold"/>
+                                                        <LineBreak/>
+                                                        <Run Text="{Binding Creditor, Mode=OneWay}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding DebtType, Mode=OneWay}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding BankAccountName, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel.ToolTip>
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12" Foreground="#1C1917"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock FontSize="10.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Creditor, Mode=OneWay}" Foreground="#57534E"/>
+                                                    <Run Text=" · " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding DebtType, Mode=OneWay}" Foreground="#8C6B23" FontWeight="SemiBold"/>
+                                                    <Run Text=" · " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding BankAccountName, Mode=OneWay}" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Anapara" Width="0.9*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedPrincipal}" FontWeight="SemiBold" FontSize="12" Foreground="#1C1917"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Faiz &amp; Vergi" Width="1.05*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FormattedAccruedInterest}" Foreground="#B45309" FontWeight="SemiBold" FontSize="11.5"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="V: " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding FormattedAccruedTax, Mode=OneWay}" Foreground="#6B655E"/>
+                                                    <Run Text=" (%" Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding InterestRate, Mode=OneWay, StringFormat={}{0:N2}}" Foreground="#6B655E"/>
+                                                    <Run Text=")" Foreground="#A8A29E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Toplam Borç" Width="0.95*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedTotalPayable}" FontWeight="Bold" FontSize="12" Foreground="#B53D2B"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Vade &amp; Durum" Width="1.2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusBadge}" FontWeight="SemiBold" FontSize="11.5"
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusBadge}"/>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Vade: Ayın " Foreground="#6B655E"/>
+                                                    <Run Text="{Binding DayOfMonth, Mode=OneWay}" Foreground="#57534E" FontWeight="SemiBold"/>
+                                                    <Run Text=". Günü" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- İşlem Butonları -->
+                                <DataGridTemplateColumn Header="İşlemler" Width="172">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Öde" Click="DebtPayRow_Click" Tag="{Binding}"
+                                                        Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="11"
+                                                        Padding="7,3" Margin="0,0,3,0" Cursor="Hand" BorderThickness="0">
+                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                                 </Button>
-                                                <Button Content="✏️" Click="DebtEditRow_Click" Tag="{Binding}"
-                                                        Background="#E2E8F0" Foreground="#1E293B" FontSize="11"
-                                                        Padding="6,4" Margin="0,0,4,0" Cursor="Hand" BorderThickness="0" ToolTip="Düzenle">
-                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                                <Button Content="Düz." Click="DebtEditRow_Click" Tag="{Binding}"
+                                                        Background="#F3F1EC" Foreground="#1C1917" FontWeight="SemiBold" FontSize="11"
+                                                        Padding="6,3" Margin="0,0,3,0" Cursor="Hand" BorderThickness="0" ToolTip="Düzenle">
+                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                                 </Button>
-                                                <Button Content="📜" Click="DebtHistoryRow_Click" Tag="{Binding}"
-                                                        Background="#3B82F6" Foreground="White" FontSize="11"
-                                                        Padding="6,4" Margin="0,0,4,0" Cursor="Hand" BorderThickness="0" ToolTip="Hareketler &amp; Faiz Geçmişi">
-                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                                <Button Content="Geç." Click="DebtHistoryRow_Click" Tag="{Binding}"
+                                                        Background="#EFF6FF" Foreground="#1D4ED8" FontWeight="SemiBold" FontSize="11"
+                                                        Padding="6,3" Margin="0,0,3,0" Cursor="Hand" BorderThickness="0" ToolTip="Hareketler &amp; Faiz Geçmişi">
+                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                                 </Button>
-                                                <Button Content="🗑️" Click="DebtDeleteRow_Click" Tag="{Binding}"
-                                                        Background="#EF4444" Foreground="White" FontSize="11"
-                                                        Padding="6,4" Cursor="Hand" BorderThickness="0" ToolTip="Sil">
-                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                                <Button Content="Sil" Click="DebtDeleteRow_Click" Tag="{Binding}"
+                                                        Background="#FEF2F2" Foreground="#B53D2B" FontWeight="SemiBold" FontSize="11"
+                                                        Padding="6,3" Cursor="Hand" BorderThickness="0" ToolTip="Sil">
+                                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                                 </Button>
                                             </StackPanel>
                                         </DataTemplate>
@@ -203,32 +275,87 @@
                         <TextBlock Grid.Row="0" Text="Kredi kartı limitleriniz, hesap kesim günleri ve KMH (ek hesap) kullanım durumları:"
                                    Foreground="#64748B" FontSize="12" Margin="0,0,0,10"/>
                         <DataGrid Grid.Row="1" x:Name="DgCardsKmh" AutoGenerateColumns="False" CanUserAddRows="False"
-                                  IsReadOnly="True" BorderBrush="#E2E8F0" BorderThickness="1"
-                                  GridLinesVisibility="Horizontal" HeadersVisibility="Column"
-                                  Background="White" RowHeight="42" FontSize="12"
+                                  IsReadOnly="True" BorderBrush="#E5DFD5" BorderThickness="1"
+                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2EFE9" HeadersVisibility="Column"
+                                  Background="White" RowHeight="50" FontSize="12"
+                                  ColumnHeaderStyle="{StaticResource AtelierDataGridHeaderStyle}"
+                                  CellStyle="{StaticResource AtelierDataGridCellStyle}"
+                                  RowStyle="{StaticResource AtelierDataGridRowStyle}"
                                   EnableRowVirtualization="True"
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Hesap / Kart Adı" Binding="{Binding AccountName}" Width="1.5*" FontWeight="Bold"/>
-                                <DataGridTextColumn Header="Banka" Binding="{Binding BankName}" Width="1.1*"/>
-                                <DataGridTextColumn Header="Tür" Binding="{Binding AccountType}" Width="120"/>
-                                <DataGridTextColumn Header="Toplam Limit" Binding="{Binding FormattedCreditLimit}" Width="110"/>
-                                <DataGridTextColumn Header="Güncel Borç / Kullanım" Binding="{Binding FormattedCurrentDebt}" Width="140" FontWeight="Bold" Foreground="#DC2626"/>
-                                <DataGridTextColumn Header="Kullanılabilir Limit" Binding="{Binding FormattedAvailableLimit}" Width="120" Foreground="#059669"/>
-                                <DataGridTextColumn Header="Hesap Kesim" Binding="{Binding CutoffDay, StringFormat='Ayın {0}. Günü'}" Width="100"/>
-                                <DataGridTextColumn Header="Son Ödeme" Binding="{Binding DueDay, StringFormat='Ayın {0}. Günü'}" Width="100"/>
-                                <DataGridTextColumn Header="Son 4 Hane" Binding="{Binding CardNumberLast4, StringFormat='**** {0}'}" Width="90"/>
-
-                                <DataGridTemplateColumn Header="İşlem" Width="100">
+                                <DataGridTemplateColumn Header="Hesap / Kart" Width="2.0*" SortMemberPath="AccountName">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Content="💳 Ödeme Yap" Click="CardPay_Click" Tag="{Binding}"
-                                                    Background="#059669" Foreground="White" FontWeight="Bold" FontSize="11"
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding AccountName}" FontWeight="Bold" FontSize="12" Foreground="#1C1917"
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding AccountName}"/>
+                                                <TextBlock FontSize="10.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding BankName, Mode=OneWay}" Foreground="#57534E"/>
+                                                    <Run Text=" · " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding AccountType, Mode=OneWay}" Foreground="#6B655E"/>
+                                                    <Run Text=" · **** " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding CardNumberLast4, Mode=OneWay}" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Limit" Width="0.9*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedCreditLimit}" FontSize="12" Foreground="#44403C"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Güncel Borç" Width="0.95*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedCurrentDebt}" FontWeight="Bold" FontSize="12" Foreground="#B53D2B"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Kullanılabilir" Width="0.95*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedAvailableLimit}" FontWeight="SemiBold" FontSize="12" Foreground="#1F6F50"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Kesim / Son Öd." Width="1.05*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock FontSize="10.5" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Kesim: Ayın " Foreground="#6B655E"/>
+                                                    <Run Text="{Binding CutoffDay, Mode=OneWay}" Foreground="#1C1917" FontWeight="SemiBold"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Son Öd: Ayın " Foreground="#6B655E"/>
+                                                    <Run Text="{Binding DueDay, Mode=OneWay}" Foreground="#1C1917" FontWeight="SemiBold"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="İşlem" Width="90">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Ödeme Yap" Click="CardPay_Click" Tag="{Binding}"
+                                                    Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="11"
                                                     Padding="8,4" Cursor="Hand" BorderThickness="0">
-                                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="4"/></Style></Button.Resources>
+                                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                             </Button>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -252,24 +379,87 @@
                                     Background="#E2E8F0" Foreground="#1E293B" FontSize="11" Padding="8,3" BorderThickness="0"/>
                         </StackPanel>
                         <DataGrid Grid.Row="1" x:Name="DgAllTransactions" AutoGenerateColumns="False" CanUserAddRows="False"
-                                  IsReadOnly="True" BorderBrush="#E2E8F0" BorderThickness="1"
-                                  GridLinesVisibility="Horizontal" HeadersVisibility="Column"
-                                  Background="White" RowHeight="38" FontSize="12"
+                                  IsReadOnly="True" BorderBrush="#E5DFD5" BorderThickness="1"
+                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2EFE9" HeadersVisibility="Column"
+                                  Background="White" RowHeight="48" FontSize="12"
+                                  ColumnHeaderStyle="{StaticResource AtelierDataGridHeaderStyle}"
+                                  CellStyle="{StaticResource AtelierDataGridCellStyle}"
+                                  RowStyle="{StaticResource AtelierDataGridRowStyle}"
                                   EnableRowVirtualization="True"
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Tarih" Binding="{Binding FormattedDate}" Width="130"/>
-                                <DataGridTextColumn Header="Borç ID" Binding="{Binding DebtId}" Width="65"/>
-                                <DataGridTextColumn Header="İşlem Türü" Binding="{Binding TransactionType}" Width="120" FontWeight="SemiBold"/>
-                                <DataGridTextColumn Header="İşlem Tutarı" Binding="{Binding FormattedAmount}" Width="110" FontWeight="Bold"/>
-                                <DataGridTextColumn Header="Anapara Değişimi" Binding="{Binding FormattedPrincipalChange}" Width="115"/>
-                                <DataGridTextColumn Header="Faiz Değişimi" Binding="{Binding FormattedInterestChange}" Width="100"/>
-                                <DataGridTextColumn Header="Vergi Değişimi" Binding="{Binding FormattedTaxChange}" Width="100"/>
-                                <DataGridTextColumn Header="Kalan Borç" Binding="{Binding FormattedNewBalance}" Width="110" FontWeight="SemiBold"/>
-                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
+                                <DataGridTemplateColumn Header="Tarih" Width="102">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedDate}" FontSize="11.5" Foreground="#44403C"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="İşlem" Width="1.15*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TransactionType}" FontWeight="SemiBold" FontSize="12" Foreground="#1C1917"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Borç #" Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding DebtId, Mode=OneWay}" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Tutar" Width="0.9*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedAmount}" FontWeight="Bold" FontSize="12" Foreground="#1C1917"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Anapara / Faiz / Vergi" Width="1.25*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock FontSize="11" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Ana: " Foreground="#6B655E"/>
+                                                    <Run Text="{Binding FormattedPrincipalChange, Mode=OneWay}" Foreground="#1C1917" FontWeight="SemiBold"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="F: " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding FormattedInterestChange, Mode=OneWay}" Foreground="#6B655E"/>
+                                                    <Run Text=" · V: " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding FormattedTaxChange, Mode=OneWay}" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Kalan Borç" Width="0.9*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedNewBalance}" FontWeight="SemiBold" FontSize="12" Foreground="#1C1917"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Açıklama" Width="1.45*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="#44403C"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
@@ -289,23 +479,86 @@
                                     Background="#E2E8F0" Foreground="#1E293B" FontSize="11" Padding="8,3" BorderThickness="0"/>
                         </StackPanel>
                         <DataGrid Grid.Row="1" x:Name="DgAuditLogs" AutoGenerateColumns="False" CanUserAddRows="False"
-                                  IsReadOnly="True" BorderBrush="#E2E8F0" BorderThickness="1"
-                                  GridLinesVisibility="Horizontal" HeadersVisibility="Column"
-                                  Background="White" RowHeight="36" FontSize="12"
+                                  IsReadOnly="True" BorderBrush="#E5DFD5" BorderThickness="1"
+                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2EFE9" HeadersVisibility="Column"
+                                  Background="White" RowHeight="48" FontSize="12"
+                                  ColumnHeaderStyle="{StaticResource AtelierDataGridHeaderStyle}"
+                                  CellStyle="{StaticResource AtelierDataGridCellStyle}"
+                                  RowStyle="{StaticResource AtelierDataGridRowStyle}"
                                   EnableRowVirtualization="True"
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Tarih" Binding="{Binding FormattedDate}" Width="140"/>
-                                <DataGridTextColumn Header="İşlem Türü" Binding="{Binding ActionType}" Width="100" FontWeight="Bold"/>
-                                <DataGridTextColumn Header="Tablo / Varlık" Binding="{Binding EntityName}" Width="110"/>
-                                <DataGridTextColumn Header="Borç ID" Binding="{Binding DebtId}" Width="70"/>
-                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
-                                <DataGridTextColumn Header="Eski Değer" Binding="{Binding OldValue}" Width="100"/>
-                                <DataGridTextColumn Header="Yeni Değer" Binding="{Binding NewValue}" Width="100"/>
-                                <DataGridTextColumn Header="Kullanıcı" Binding="{Binding UserName}" Width="110"/>
+                                <DataGridTemplateColumn Header="Tarih" Width="104">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding FormattedDate}" FontSize="11.5" Foreground="#44403C"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="İşlem &amp; Varlık" Width="1.2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ActionType}" FontWeight="Bold" FontSize="12" Foreground="#1C1917"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding EntityName, Mode=OneWay}" Foreground="#6B655E"/>
+                                                    <Run Text=" · #" Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding DebtId, Mode=OneWay}" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Açıklama" Width="1.8*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="#44403C"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Değişim" Width="1.2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <StackPanel.ToolTip>
+                                                    <TextBlock>
+                                                        <Run Text="Eski: "/>
+                                                        <Run Text="{Binding OldValue, Mode=OneWay}"/>
+                                                        <LineBreak/>
+                                                        <Run Text="Yeni: "/>
+                                                        <Run Text="{Binding NewValue, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel.ToolTip>
+                                                <TextBlock FontSize="10.5" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Eski: " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding OldValue, Mode=OneWay}" Foreground="#6B655E"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="Yeni: " Foreground="#A8A29E"/>
+                                                    <Run Text="{Binding NewValue, Mode=OneWay}" Foreground="#1C1917" FontWeight="SemiBold"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="Kullanıcı" Width="0.85*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" FontSize="11.5" Foreground="#44403C"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
