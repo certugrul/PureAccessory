@@ -119,10 +119,10 @@
                     </DataGridTemplateColumn>
 
                     <!-- İŞLEM BUTONLARI (ETİKET, DÜZENLE & SİL) -->
-                    <DataGridTemplateColumn Header="İşlemler" Width="178">
+                    <DataGridTemplateColumn Header="İşlemler" Width="Auto" MinWidth="194">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                                     <Button Content="Etiket" Click="PrintProductLabel_Click" Margin="0,0,4,0" Padding="7,3"
                                             Background="#ECFDF5" Foreground="#1F6F50" FontWeight="SemiBold" FontSize="11.5"
                                             BorderBrush="#A7F3D0" BorderThickness="1" Cursor="Hand" ToolTip="Bu ürün için etiket / barkod PDF baskısı al">

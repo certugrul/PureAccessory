@@ -31,6 +31,7 @@ Publish_To_GitHub.ps1
 ERP.Desktop/Secrets.Local.cs
 **/Secrets.Local.cs
 db.config
+LOCAL_SIFRELER.txt
 
 ## IDE Dosyaları
 .vs/

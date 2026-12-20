@@ -232,10 +232,10 @@
                                 </DataGridTemplateColumn>
 
                                 <!-- İşlem Butonları -->
-                                <DataGridTemplateColumn Header="İşlemler" Width="172">
+                                <DataGridTemplateColumn Header="İşlemler" Width="Auto" MinWidth="198">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                                                 <Button Content="Öde" Click="DebtPayRow_Click" Tag="{Binding}"
                                                         Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="11"
                                                         Padding="7,3" Margin="0,0,3,0" Cursor="Hand" BorderThickness="0">
@@ -349,10 +349,10 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <DataGridTemplateColumn Header="İşlem" Width="90">
+                                <DataGridTemplateColumn Header="İşlem" Width="Auto" MinWidth="114">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Content="Ödeme Yap" Click="CardPay_Click" Tag="{Binding}"
+                                            <Button Content="Ödeme Yap" Click="CardPay_Click" Tag="{Binding}" HorizontalAlignment="Left"
                                                     Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="11"
                                                     Padding="8,4" Cursor="Hand" BorderThickness="0">
                                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>

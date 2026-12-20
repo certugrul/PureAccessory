@@ -222,18 +222,18 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="Hızlı İşlem" Width="108">
+                            <DataGridTemplateColumn Header="Hızlı İşlem" Width="Auto" MinWidth="136">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="+ Ekle" Click="RowStockIn_Click" Margin="0,0,4,0"
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                            <Button Content="+ Ekle" Click="RowStockIn_Click" Margin="0,0,6,0"
                                                     Background="#ECFDF5" Foreground="#1F6F50" BorderBrush="#A7F3D0" BorderThickness="1"
-                                                    FontWeight="SemiBold" FontSize="11" Padding="6,3" Cursor="Hand" ToolTip="Bu ürüne stok ekle">
+                                                    FontWeight="SemiBold" FontSize="11" Padding="8,3" Cursor="Hand" ToolTip="Bu ürüne stok ekle">
                                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                             </Button>
                                             <Button Content="- Düş" Click="RowStockOut_Click"
                                                     Background="#FEF2F2" Foreground="#B53D2B" BorderBrush="#FECACA" BorderThickness="1"
-                                                    FontWeight="SemiBold" FontSize="11" Padding="6,3" Cursor="Hand" ToolTip="Bu üründen stok düş">
+                                                    FontWeight="SemiBold" FontSize="11" Padding="8,3" Cursor="Hand" ToolTip="Bu üründen stok düş">
                                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
                                             </Button>
                                         </StackPanel>
@@ -299,10 +299,10 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="İşlemler" Width="118">
+                            <DataGridTemplateColumn Header="İşlemler" Width="Auto" MinWidth="132">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                                             <Button Content="Düzenle" Click="EditWarehouse_Click" Margin="0,0,4,0" Padding="7,3" FontSize="11.5"
                                                     Background="#F3F1EC" Foreground="#1C1917" FontWeight="SemiBold"
                                                     BorderThickness="0" Cursor="Hand">

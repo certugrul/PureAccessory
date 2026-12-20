@@ -193,10 +193,10 @@
                                 </DataGridTemplateColumn>
 
                                 <!-- İşlemler Kolonu -->
-                                <DataGridTemplateColumn Header="İşlemler" Width="190">
+                                <DataGridTemplateColumn Header="İşlemler" Width="Auto" MinWidth="212">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                                                 <Button Content="Düzenle" Click="EditAccount_Click" Padding="7,3" Margin="0,0,4,0" FontSize="11.5"
                                                         Background="#F3F1EC" Foreground="#1C1917" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
                                                     <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="5"/></Style></Button.Resources>
@@ -366,10 +366,10 @@
                                 </DataGridTemplateColumn>
 
                                 <!-- İşlem Kolonu -->
-                                <DataGridTemplateColumn Header="İşlem" Width="56">
+                                <DataGridTemplateColumn Header="İşlem" Width="Auto" MinWidth="68">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Content="Sil" Click="DeleteTransaction_Click"
+                                            <Button Content="Sil" Click="DeleteTransaction_Click" HorizontalAlignment="Left"
                                                     Padding="7,3" FontSize="11.5" Background="#FEF2F2" Foreground="#B53D2B" FontWeight="SemiBold"
                                                     BorderThickness="0" Cursor="Hand" ToolTip="Bu hareketi sil ve hesap bakiyesini düzelt">
                                                 <Button.Resources>
@@ -564,10 +564,10 @@
                                 </DataGridTemplateColumn>
 
                                 <!-- Tahsilat Aksiyonu -->
-                                <DataGridTemplateColumn Header="İşlem" Width="108">
+                                <DataGridTemplateColumn Header="İşlem" Width="Auto" MinWidth="124">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                                                 <Button Content="Ödeme Geldi" Click="SettlePos_Click"
                                                         Visibility="{Binding SettleButtonVisibility}" FontSize="11.5"
                                                         Padding="8,4" Background="#1F6F50" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0">

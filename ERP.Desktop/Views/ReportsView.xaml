@@ -592,10 +592,10 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 
-                                <DataGridTemplateColumn Header="İşlemler" Width="226">
+                                <DataGridTemplateColumn Header="İşlemler" Width="Auto" MinWidth="248">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                                                 <Button Content="Z Rap." Click="OpenRowZReport_Click" FontSize="11"
                                                         Padding="6,3" Background="#EFF6FF" Foreground="#1D4ED8" FontWeight="SemiBold"
                                                         BorderThickness="0" Cursor="Hand" Margin="0,0,3,0">
