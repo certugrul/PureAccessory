@@ -1,9 +1,50 @@
 using System.Data;
 using System.Data.Common;
+using System.IO;
 using System.Text.RegularExpressions;
 using Npgsql;
 
 namespace ERP.Desktop.Services;
+
+internal static partial class LocalSecrets
+{
+    static partial void ResolveConnectionString(ref string? connectionString);
+    static partial void ResolveSmtpAesMaterial(ref string? keySeed, ref string? ivSeed);
+
+    public static string GetConnectionString()
+    {
+        var envCs = Environment.GetEnvironmentVariable("PURE_ERP_DB_CONNECTION");
+        if (!string.IsNullOrWhiteSpace(envCs)) return envCs.Trim();
+
+        try
+        {
+            var cfgPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "PureAccessory", "db.config");
+            if (File.Exists(cfgPath))
+            {
+                var fileCs = File.ReadAllText(cfgPath).Trim();
+                if (!string.IsNullOrWhiteSpace(fileCs)) return fileCs;
+            }
+        }
+        catch { }
+
+        string? embedded = null;
+        ResolveConnectionString(ref embedded);
+        return embedded ?? string.Empty;
+    }
+
+    public static (string KeySeed, string IvSeed) GetSmtpAesMaterial()
+    {
+        string? keySeed = Environment.GetEnvironmentVariable("PURE_ERP_AES_KEY");
+        string? ivSeed = Environment.GetEnvironmentVariable("PURE_ERP_AES_IV");
+        if (string.IsNullOrWhiteSpace(keySeed) || string.IsNullOrWhiteSpace(ivSeed))
+        {
+            ResolveSmtpAesMaterial(ref keySeed, ref ivSeed);
+        }
+        return (keySeed ?? "DefaultLocalKey", ivSeed ?? "DefaultLocalIv!");
+    }
+}
 
 /// <summary>
 /// Veritabanı sağlayıcı türü
@@ -18,9 +59,8 @@ public enum DatabaseProviderType
 /// </summary>
 public class DatabaseService
 {
-    // Supabase PostgreSQL Canlı Bağlantı Bilgisi (Port 6543 Transaction Pooler — Yüksek Eşzamanlılık & Düşük Gecikme)
-    public const string DefaultSupabaseConnectionString =
-        "Host=aws-0-eu-west-1.pooler.supabase.com;Port=6543;Database=postgres;Username=postgres.mcmjhoseokngnryzmszo;Password=certugrulERP;SSL Mode=Require;Trust Server Certificate=true;No Reset On Close=true;Max Auto Prepare=0;Timeout=20;Command Timeout=60;Pooling=true;Minimum Pool Size=2;Maximum Pool Size=25;Connection Idle Lifetime=300;KeepAlive=30;";
+    // Supabase PostgreSQL Canlı Bağlantı Bilgisi (ortam değişkeni, AppData\PureAccessory\db.config veya yerel Secrets.Local.cs üzerinden çözülür)
+    public static string DefaultSupabaseConnectionString => LocalSecrets.GetConnectionString();
 
     private readonly string? _forcedConnectionString;
     private static string? _workingConnectionString;

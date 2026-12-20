@@ -13,8 +13,8 @@ namespace ERP.Desktop.Services;
 public static class SecurityHelper
 {
     private static readonly byte[] Entropy = { 65, 114, 112, 83, 101, 99, 117, 114, 101, 80, 97, 115, 115 };
-    private static readonly byte[] AesKey = SHA256.HashData(Encoding.UTF8.GetBytes("PureAccessoryERP_SmtpSecretKey_2026!"));
-    private static readonly byte[] AesIv = MD5.HashData(Encoding.UTF8.GetBytes("PureAccessoryERP_IV!"));
+    private static readonly byte[] AesKey = SHA256.HashData(Encoding.UTF8.GetBytes(LocalSecrets.GetSmtpAesMaterial().KeySeed));
+    private static readonly byte[] AesIv = MD5.HashData(Encoding.UTF8.GetBytes(LocalSecrets.GetSmtpAesMaterial().IvSeed));
 
     public static string EncryptString(string plainText)
     {

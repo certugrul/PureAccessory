@@ -27,6 +27,11 @@ ERP.Desktop/Data/*.ldf
 global_crash.txt
 Publish_To_GitHub.ps1
 
+## Gizli Yapılandırma
+ERP.Desktop/Secrets.Local.cs
+**/Secrets.Local.cs
+db.config
+
 ## IDE Dosyaları
 .vs/
 .vscode/

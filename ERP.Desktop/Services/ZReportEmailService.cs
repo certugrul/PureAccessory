@@ -66,7 +66,9 @@ public class ZReportEmailService
                         settingkey VARCHAR(100) PRIMARY KEY,
                         settingvalue TEXT NOT NULL,
                         updatedat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-                    );";
+                    );
+                    ALTER TABLE IF EXISTS public.zreportemails ENABLE ROW LEVEL SECURITY;
+                    ALTER TABLE IF EXISTS public.app_cloud_settings ENABLE ROW LEVEL SECURITY;";
                 await using var cmd = conn.CreateCommand();
                 cmd.CommandText = pgSql;
                 await cmd.ExecuteNonQueryAsync();
