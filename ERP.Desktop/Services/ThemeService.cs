@@ -39,6 +39,25 @@ public static class ThemeService
         catch { }
 
         _currentSettings ??= new AppSettings();
+
+        // Eski varsayılan mavi/lacivert tema kayıtlıysa yeni özgün Atelier Obsidian & Warm Alabaster paletine geçir
+        bool isLegacyPrimary = string.Equals(_currentSettings.PrimaryColor, "#2563EB", StringComparison.OrdinalIgnoreCase);
+        bool isLegacySidebar = string.Equals(_currentSettings.SidebarColor, "#111827", StringComparison.OrdinalIgnoreCase);
+        if (isLegacyPrimary)
+        {
+            _currentSettings.PrimaryColor = "#1C1917";
+            _currentSettings.PrimaryName = "Atelier Obsidian";
+        }
+        if (isLegacySidebar)
+        {
+            _currentSettings.SidebarColor = "#141210";
+            _currentSettings.SidebarName = "Espresso Obsidian";
+        }
+        if (isLegacyPrimary || isLegacySidebar || string.Equals(_currentSettings.PageBackgroundColor, "#F3F4F6", StringComparison.OrdinalIgnoreCase))
+        {
+            _currentSettings.PageBackgroundColor = "#F5F2EC";
+        }
+
         if (string.IsNullOrWhiteSpace(_currentSettings.EmailRecipient))
         {
             _currentSettings.EmailRecipient = "certugrulx@gmail.com";
@@ -108,10 +127,10 @@ public static class ThemeService
                     lightBrush.Freeze();
                     Application.Current.Resources["PrimaryLightBrush"] = lightBrush;
 
-                    // Hover tonu (bir tık koyusu)
-                    byte rH = (byte)Math.Max(0, color.R - 25);
-                    byte gH = (byte)Math.Max(0, color.G - 25);
-                    byte bH = (byte)Math.Max(0, color.B - 25);
+                    // Hover tonu (bir tık açığı veya koyusu)
+                    byte rH = (byte)(color.R < 50 ? Math.Min(255, color.R + 20) : Math.Max(0, color.R - 25));
+                    byte gH = (byte)(color.G < 50 ? Math.Min(255, color.G + 20) : Math.Max(0, color.G - 25));
+                    byte bH = (byte)(color.B < 50 ? Math.Min(255, color.B + 20) : Math.Max(0, color.B - 25));
                     var hoverBrush = new SolidColorBrush(Color.FromRgb(rH, gH, bH));
                     hoverBrush.Freeze();
                     Application.Current.Resources["PrimaryHoverBrush"] = hoverBrush;
@@ -153,12 +172,13 @@ public static class ThemeService
                 }
                 else
                 {
-                    // Varsayılan Açık (Modern Temiz Beyaz/Gri)
-                    Application.Current.Resources["PageBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F8FAFC"));
+                    // Varsayılan Açık — Pure Accessory Atelier Warm Alabaster
+                    Application.Current.Resources["PageBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F2EC"));
                     Application.Current.Resources["CardBrush"] = Brushes.White;
-                    Application.Current.Resources["CardBorderBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E2E8F0"));
-                    Application.Current.Resources["TextPrimaryBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));
-                    Application.Current.Resources["TextSecondaryBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B"));
+                    Application.Current.Resources["CardBorderBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E5DFD5"));
+                    Application.Current.Resources["SurfaceSubtleBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFECE5"));
+                    Application.Current.Resources["TextPrimaryBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1C1917"));
+                    Application.Current.Resources["TextSecondaryBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6B655E"));
                 }
 
                 // 4. Yazı Tipi (Font Family)

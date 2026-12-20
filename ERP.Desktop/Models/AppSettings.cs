@@ -5,16 +5,16 @@ public class AppSettings
     public string StoreName { get; set; } = "Pure Accessory Otomasyon";
     public string StoreSubtitle { get; set; } = "Satış & Finans Yönetim Sistemi";
     
-    // Tema Rengi (Hex)
-    public string PrimaryColor { get; set; } = "#2563EB";     // Varsayılan Mavi
-    public string PrimaryName { get; set; } = "Klasik Mavi";
+    // Tema Rengi (Hex) — Pure Accessory Atelier Paleti
+    public string PrimaryColor { get; set; } = "#1C1917";     // Deep Ink (Atelier Obsidian)
+    public string PrimaryName { get; set; } = "Atelier Obsidian";
 
     // Sol Menü Rengi (Hex)
-    public string SidebarColor { get; set; } = "#111827";    // Koyu Gri / Siyah
-    public string SidebarName { get; set; } = "Gece Siyahı";
+    public string SidebarColor { get; set; } = "#141210";    // Espresso Obsidian
+    public string SidebarName { get; set; } = "Espresso Obsidian";
 
     // Sayfa Arka Plan Rengi
-    public string PageBackgroundColor { get; set; } = "#F3F4F6";
+    public string PageBackgroundColor { get; set; } = "#F5F2EC";
 
     // Tercihler & Kişiselleştirmeler
     public bool AutoPrintReceipt { get; set; } = false;

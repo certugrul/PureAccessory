@@ -118,15 +118,15 @@ public partial class LoginWindow : Window
                     {
                         if (u.Id == selected.Id)
                         {
-                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#3B82F6"));
+                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B08938"));
                             border.BorderThickness = new Thickness(2);
-                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E293B"));
+                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FAF6EE"));
                         }
                         else
                         {
-                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#334155"));
+                            border.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E5DFD5"));
                             border.BorderThickness = new Thickness(1.5);
-                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A"));
+                            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
                         }
                     }
                 }

@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using ERP.Desktop.Services;
@@ -198,6 +199,8 @@ public partial class MainWindow : Window
             {
                 salesView.CancelReceipt(promptUser: false);
                 MainFrame.Navigate(targetPage);
+                UpdateActiveNavButton(targetPage);
+                AnimatePageTransition();
             }
             return;
         }
@@ -211,11 +214,36 @@ public partial class MainWindow : Window
         {
             MainFrame.Navigate(targetPage);
             UpdateActiveNavButton(targetPage);
+            AnimatePageTransition();
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Sayfa açılırken bir hata oluştu:\n{ex.Message}", "Sayfa Yükleme Hatası", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void AnimatePageTransition()
+    {
+        try
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            var fadeAnim = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(180))
+            {
+                EasingFunction = ease
+            };
+            MainFrame.BeginAnimation(OpacityProperty, fadeAnim);
+
+            if (FrameSlideTransform != null)
+            {
+                var slideAnim = new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(180))
+                {
+                    EasingFunction = ease
+                };
+                FrameSlideTransform.BeginAnimation(TranslateTransform.YProperty, slideAnim);
+            }
+        }
+        catch { }
     }
 
     private void UpdateActiveNavButton(Page activePage)
@@ -247,17 +275,29 @@ public partial class MainWindow : Window
     private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
-        ApplySidebarState();
+        ApplySidebarState(animate: true);
     }
 
-    private void ApplySidebarState()
+    private void ApplySidebarState(bool animate = false)
     {
         var settings = ThemeService.Current;
-        double expandedWidth = settings.CompactMode ? 196 : 224;
+        double targetWidth = _isSidebarCollapsed ? 66 : (settings.CompactMode ? 196 : 228);
 
-        if (SidebarColumn != null)
+        if (SidebarBorder != null)
         {
-            SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(64) : new GridLength(expandedWidth);
+            if (animate)
+            {
+                var widthAnim = new DoubleAnimation(targetWidth, TimeSpan.FromMilliseconds(200))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                SidebarBorder.BeginAnimation(WidthProperty, widthAnim);
+            }
+            else
+            {
+                SidebarBorder.BeginAnimation(WidthProperty, null);
+                SidebarBorder.Width = targetWidth;
+            }
         }
 
         var textVis = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
@@ -351,13 +391,13 @@ public partial class MainWindow : Window
 
         if (user.IsAdmin)
         {
-            BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E3A8A"));
-            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#93C5FD"));
+            BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B08938"));
+            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
         }
         else
         {
-            BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#065F46"));
-            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A7F3D0"));
+            BadgeUserRole.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#3F3831"));
+            TxtUserIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FAF8F5"));
         }
     }
 

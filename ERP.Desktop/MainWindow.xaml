@@ -8,12 +8,12 @@
         Background="{DynamicResource PageBrush}">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition x:Name="SidebarColumn" Width="224"/>
+      <ColumnDefinition Width="Auto"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
-    <!-- SOL MENÜ (Scroll Yok, Açılır/Kapanır, Unslop Quiet Chrome) -->
-    <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="#1E293B" BorderThickness="0,0,1,0">
+    <!-- SOL MENÜ (Espresso Obsidian — Scroll Yok, Animasyonlu Açılır/Kapanır) -->
+    <Border x:Name="SidebarBorder" Grid.Column="0" Width="228" Background="{DynamicResource SidebarBrush}" BorderBrush="#26211D" BorderThickness="0,0,1,0">
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/> <!-- Marka + Aç/Kapa Butonu -->
@@ -23,7 +23,7 @@
         </Grid.RowDefinitions>
 
         <!-- 1. ÜST MARKA & AÇ/KAPA ŞERİDİ -->
-        <Border Grid.Row="0" Padding="12,12,10,12" BorderBrush="#1E293B" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Padding="12,14,10,14" BorderBrush="#26211D" BorderThickness="0,0,0,1">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/>
@@ -31,29 +31,29 @@
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Marka Logosu (Sade, Glow Yok) -->
+            <!-- Marka Logosu (İnce Champagne Gold Çerçeve, Glow Yok) -->
             <Border x:Name="BrandLogoContainer" Grid.Column="0" Width="32" Height="32" CornerRadius="16"
-                    Background="#1E293B" BorderBrush="#334155" BorderThickness="1" VerticalAlignment="Center">
+                    Background="#1E1B18" BorderBrush="#C49A45" BorderThickness="1.2" VerticalAlignment="Center">
               <Image x:Name="ImgLogo"
                      Source="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.png"
-                     Width="30" Height="30"
+                     Width="28" Height="28"
                      Stretch="UniformToFill"
                      RenderOptions.BitmapScalingMode="HighQuality">
                 <Image.Clip>
-                  <EllipseGeometry Center="15,15" RadiusX="15" RadiusY="15"/>
+                  <EllipseGeometry Center="14,14" RadiusX="14" RadiusY="14"/>
                 </Image.Clip>
               </Image>
             </Border>
 
             <!-- Marka Başlığı -->
             <StackPanel x:Name="BrandTextPanel" Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
-              <TextBlock x:Name="TxtBrandTitle" Text="Pure Accessory" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="TxtBrandSubtitle" Text="Otomasyon &amp; Finans" FontSize="10.5" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="TxtBrandTitle" Text="PURE ACCESSORY" FontSize="12.5" FontWeight="SemiBold" Foreground="#FAF8F5" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="TxtBrandSubtitle" Text="Atelier ERP" FontSize="10.5" Foreground="#A8A29E" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
 
             <!-- Açılır / Kapanır Menü Butonu -->
             <Button x:Name="BtnToggleSidebar" Grid.Column="2" Style="{StaticResource SidebarIconButton}"
-                    Click="ToggleSidebar_Click" ToolTip="Menüyü Daralt / Genişlet" VerticalAlignment="Center">
+                    Click="ToggleSidebar_Click" ToolTip="Menüyü Daralt" VerticalAlignment="Center">
               <Path x:Name="IconToggleSidebar" Width="16" Height="16" Stretch="Uniform"
                     Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                     StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -63,7 +63,7 @@
         </Border>
 
         <!-- 2. KOMPAKT KULLANICI SATIRI -->
-        <Border Grid.Row="1" Margin="8,8,8,6" Padding="8,7" Background="#162032" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1">
+        <Border Grid.Row="1" Margin="8,10,8,6" Padding="8,7" Background="#1E1B18" CornerRadius="8" BorderBrush="#2E2925" BorderThickness="1">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/>
@@ -71,17 +71,17 @@
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Kullanıcı Avatar İkonu -->
+            <!-- Kullanıcı Avatar İkonu (Champagne Gold Vurgu) -->
             <Border x:Name="BadgeUserRole" Grid.Column="0" Width="28" Height="28" CornerRadius="6"
-                    Background="#1E3A8A" VerticalAlignment="Center">
-              <TextBlock x:Name="TxtUserIcon" Text="Y" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD"
+                    Background="#B08938" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtUserIcon" Text="Y" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF"
                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
 
             <!-- Kullanıcı Adı ve Rolü -->
             <StackPanel x:Name="UserInfoPanel" Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center">
-              <TextBlock x:Name="TxtUserName" Text="Yönetici" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="TxtUserRole" Text="Tam Yetki" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="TxtUserName" Text="Yönetici" FontSize="12" FontWeight="SemiBold" Foreground="#FAF8F5" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="TxtUserRole" Text="Tam Yetki" FontSize="10.5" Foreground="#A8A29E" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
 
             <!-- Kullanıcı Değiştir İkon Butonu -->
@@ -209,7 +209,7 @@
         </StackPanel>
 
         <!-- 4. ALT AYARLAR & SÜRÜM ŞERİDİ -->
-        <Border Grid.Row="3" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="8,8">
+        <Border Grid.Row="3" BorderBrush="#26211D" BorderThickness="0,1,0,0" Padding="8,10">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*"/>
@@ -228,8 +228,8 @@
             </Button>
 
             <Border x:Name="VersionBadgeBorder" Grid.Column="1" VerticalAlignment="Center" Margin="6,0,2,0"
-                    Background="#1E293B" CornerRadius="6" Padding="6,3" BorderBrush="#334155" BorderThickness="1">
-              <TextBlock x:Name="TxtSidebarVersion" Text="v1.0.49" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8"
+                    Background="#26211D" CornerRadius="6" Padding="7,3" BorderBrush="#3B332C" BorderThickness="1">
+              <TextBlock x:Name="TxtSidebarVersion" Text="v1.0.52" FontSize="10.5" FontWeight="SemiBold" Foreground="#C49A45"
                          Typography.NumeralAlignment="Tabular"/>
             </Border>
           </Grid>
@@ -237,6 +237,10 @@
       </Grid>
     </Border>
 
-    <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden" Margin="20"/>
+    <Frame x:Name="MainFrame" Grid.Column="1" NavigationUIVisibility="Hidden" Margin="18,14,18,14" RenderTransformOrigin="0.5,0.5">
+      <Frame.RenderTransform>
+        <TranslateTransform x:Name="FrameSlideTransform" Y="0"/>
+      </Frame.RenderTransform>
+    </Frame>
   </Grid>
 </Window>

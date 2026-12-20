@@ -1,7 +1,7 @@
 <Page x:Class="ERP.Desktop.Views.CariView"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      Title="Cari Hesaplar ve Hareketler" Background="#F1F5F9">
+      Title="Cari Hesaplar ve Hareketler" Background="{DynamicResource PageBrush}">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Başlık ve Aksiyon Butonları -->

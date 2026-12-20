@@ -1,7 +1,7 @@
 <Page x:Class="ERP.Desktop.Views.DashboardView"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      Background="#F8FAFC">
+      Background="{DynamicResource PageBrush}">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="10,5,10,20">
@@ -13,7 +13,7 @@
 
             <!-- ÜST PANEL: BAŞLIK & CANLI SAAT -->
             <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,16"
-                    BorderBrush="#E2E8F0" BorderThickness="1">
+                    BorderBrush="#E5DFD5" BorderThickness="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -22,17 +22,17 @@
 
                     <!-- Sol: Sayfa Başlığı -->
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="Yönetim Paneli" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A"/>
-                        <TextBlock Text="Günlük kasa, tahsilat özeti ve ödeme takvimi" FontSize="12.5" Foreground="#64748B" Margin="0,4,0,0"/>
+                        <TextBlock Text="Yönetim Paneli" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917"/>
+                        <TextBlock Text="Günlük kasa, tahsilat özeti ve ödeme takvimi" FontSize="12.5" Foreground="#6B655E" Margin="0,4,0,0"/>
                     </StackPanel>
 
                     <!-- Sağ: Canlı Saat & Tarih ve Yenile -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="#F8FAFC" CornerRadius="8" Padding="14,8" Margin="0,0,12,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                        <Border Background="#EFECE5" CornerRadius="8" Padding="14,8" Margin="0,0,12,0" BorderBrush="#E5DFD5" BorderThickness="1">
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="LiveTimeText" Text="12:00:00" FontSize="20" FontWeight="SemiBold" Foreground="#0F172A"
+                                <TextBlock x:Name="LiveTimeText" Text="12:00:00" FontSize="20" FontWeight="SemiBold" Foreground="#1C1917"
                                            HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
-                                <TextBlock x:Name="LiveDateText" Text="01.01.2026 Çarşamba" FontSize="11" FontWeight="Medium" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="LiveDateText" Text="01.01.2026 Çarşamba" FontSize="11" FontWeight="Medium" Foreground="#6B655E" HorizontalAlignment="Right"/>
                             </StackPanel>
                         </Border>
 
@@ -42,51 +42,51 @@
                 </Grid>
             </Border>
 
-            <!-- METRİK KARTLARI -->
+            <!-- METRİK KARTLARI (Etkileşimli Atelier Kartlar) -->
             <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,16">
                 <!-- Bugünkü Ciro -->
-                <Border Background="White" CornerRadius="12" Margin="0,0,8,0" Padding="16" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Border Style="{StaticResource InteractiveCard}" Margin="0,0,8,0" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Bugünkü Ciro" Foreground="#64748B" FontSize="12.5" FontWeight="Medium"/>
-                        <TextBlock x:Name="CardRevenueText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A"
+                        <TextBlock Text="Bugünkü Ciro" Foreground="#6B655E" FontSize="12.5" FontWeight="Medium"/>
+                        <TextBlock x:Name="CardRevenueText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#1C1917"
                                    Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
-                        <TextBlock x:Name="CardRevenueSubText" Text="Tamamlanan satışlar" FontSize="11.5" Foreground="#059669" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="CardRevenueSubText" Text="Tamamlanan satışlar" FontSize="11.5" Foreground="#1F6F50" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Bugünkü Kâr -->
-                <Border Background="White" CornerRadius="12" Margin="4,0,4,0" Padding="16" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Border Style="{StaticResource InteractiveCard}" Margin="4,0,4,0" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Bugünkü Net Kâr" Foreground="#64748B" FontSize="12.5" FontWeight="Medium"/>
-                        <TextBlock x:Name="CardProfitText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#059669"
+                        <TextBlock Text="Bugünkü Net Kâr" Foreground="#6B655E" FontSize="12.5" FontWeight="Medium"/>
+                        <TextBlock x:Name="CardProfitText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#1F6F50"
                                    Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
-                        <TextBlock Text="Maliyet ve gider düşüldü" FontSize="11.5" Foreground="#64748B" Margin="0,4,0,0"/>
+                        <TextBlock Text="Maliyet ve gider düşüldü" FontSize="11.5" Foreground="#6B655E" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Bugünkü Kredi Kartı Tutarı -->
-                <Border Background="White" CornerRadius="12" Margin="4,0,4,0" Padding="16" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Border Style="{StaticResource InteractiveCard}" Margin="4,0,4,0" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Bugünkü Kredi Kartı" Foreground="#64748B" FontSize="12.5" FontWeight="Medium"/>
-                        <TextBlock x:Name="CardStockText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A"
+                        <TextBlock Text="Bugünkü Kredi Kartı" Foreground="#6B655E" FontSize="12.5" FontWeight="Medium"/>
+                        <TextBlock x:Name="CardStockText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#334E68"
                                    Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
-                        <TextBlock x:Name="CardStockSubText" Text="POS tahsilatları" FontSize="11.5" Foreground="#64748B" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="CardStockSubText" Text="POS tahsilatları" FontSize="11.5" Foreground="#6B655E" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Kasa / Nakit -->
-                <Border Background="White" CornerRadius="12" Margin="8,0,0,0" Padding="16" BorderBrush="#E2E8F0" BorderThickness="1">
+                <Border Style="{StaticResource InteractiveCard}" Margin="8,0,0,0" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Kasadaki Nakit" Foreground="#64748B" FontSize="12.5" FontWeight="Medium"/>
-                        <TextBlock x:Name="CardCashText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A"
+                        <TextBlock Text="Kasadaki Nakit" Foreground="#6B655E" FontSize="12.5" FontWeight="Medium"/>
+                        <TextBlock x:Name="CardCashText" Text="₺0,00" FontSize="24" FontWeight="SemiBold" Foreground="#1C1917"
                                    Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
-                        <TextBlock x:Name="CardCashSubText" Text="Anlık nakit bakiye" FontSize="11.5" Foreground="#64748B" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="CardCashSubText" Text="Anlık nakit bakiye" FontSize="11.5" Foreground="#6B655E" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>
 
             <!-- ROW 2: FİNANSAL TAKVİM VE ÖDEME BİLDİRİMLERİ -->
-            <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="20" BorderBrush="#E2E8F0" BorderThickness="1" MinHeight="520">
+            <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="20" BorderBrush="#E5DFD5" BorderThickness="1" MinHeight="520">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -103,16 +103,16 @@
 
                         <StackPanel Grid.Column="0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Finansal Takvim &amp; Ödemeler" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A"/>
-                                <Border Background="#FEF3C7" CornerRadius="6" Padding="8,3" Margin="12,0,0,0">
-                                    <TextBlock x:Name="TxtPendingBadge" Text="0 Bekleyen Ödeme" FontSize="11" FontWeight="SemiBold" Foreground="#92400E"/>
+                                <TextBlock Text="Finansal Takvim &amp; Ödemeler" FontSize="18" FontWeight="SemiBold" Foreground="#1C1917"/>
+                                <Border Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="12,0,0,0">
+                                    <TextBlock x:Name="TxtPendingBadge" Text="0 Bekleyen Ödeme" FontSize="11" FontWeight="SemiBold" Foreground="#8C6B23"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="Kira, kart, fatura ve sabit gider takvimi — ödendi işaretlendiğinde masraf kaydı oluşur"
-                                       FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+                                       FontSize="12" Foreground="#6B655E" Margin="0,4,0,0"/>
                         </StackPanel>
 
-                        <!-- Butonlar (Unslop: 1 birincil aksiyon, sessiz ikincil butonlar) -->
+                        <!-- Butonlar (Atelier: 1 altın birincil aksiyon, sakin ikincil butonlar) -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Borç &amp; Finans" Click="OpenDebts_Click" Style="{StaticResource SecondaryButton}"
                                     Padding="12,8" Margin="0,0,8,0" ToolTip="Kredi kartları, KMH, krediler ve faiz motoru"/>
@@ -120,7 +120,7 @@
                                     Padding="12,8" Margin="0,0,8,0" ToolTip="Düzenli genel gider şablonlarını ve vadeli borçları yönetin"/>
                             <Button Content="Yenile" Click="RefreshCalendar_Click" Style="{StaticResource SecondaryButton}"
                                     Padding="12,8" Margin="0,0,8,0"/>
-                            <Button Content="Yeni Bildirim" Click="AddReminder_Click" Style="{StaticResource PrimaryButton}"
+                            <Button Content="Yeni Bildirim" Click="AddReminder_Click" Style="{StaticResource GoldButton}"
                                     Padding="14,8"/>
                         </StackPanel>
                     </Grid>

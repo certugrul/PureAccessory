@@ -3,162 +3,171 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Pure Accessory Otomasyon — Kullanıcı Girişi"
         Icon="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.ico"
-        Width="500" Height="700"
+        Width="720" Height="480"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         ResizeMode="NoResize">
 
-    <Border Background="#0F172A" CornerRadius="16" BorderBrush="#334155" BorderThickness="1.5"
-            MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Border CornerRadius="16" BorderBrush="#D6CFC2" BorderThickness="1" ClipToBounds="True"
+            Background="#F5F2EC" MouseLeftButtonDown="Window_MouseLeftButtonDown">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="25" ShadowDepth="0" Opacity="0.4" Color="Black"/>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.22" Color="#141210"/>
         </Border.Effect>
 
-        <Grid Margin="26">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/> <!-- Kapat Butonu / Üst Çubuk -->
-                <RowDefinition Height="Auto"/> <!-- Logo & Başlık -->
-                <RowDefinition Height="Auto"/> <!-- Dinamik Kullanıcı Kartları -->
-                <RowDefinition Height="Auto"/> <!-- Şifre Giriş Alanı -->
-                <RowDefinition Height="Auto"/> <!-- Butonlar -->
-                <RowDefinition Height="*"/>    <!-- Alt Bilgi / İpucu -->
-            </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Üst Çubuk / Kapat -->
-            <Grid Grid.Row="0" Margin="0,0,0,8">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="GÜVENLİ GİRİŞ" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
-                    <Border Background="#1E293B" CornerRadius="4" Padding="5,1" Margin="8,0,0,0">
-                        <TextBlock x:Name="TxtLoginVersion" Text="v1.0.7" FontSize="10" FontWeight="Bold" Foreground="#38BDF8"/>
-                    </Border>
-                </StackPanel>
-                <Button Content="✕" Click="Close_Click" HorizontalAlignment="Right"
-                        Background="Transparent" Foreground="#94A3B8" BorderThickness="0"
-                        FontSize="16" FontWeight="Bold" Cursor="Hand" Width="28" Height="28"/>
-            </Grid>
+            <!-- SOL PANEL: Espresso Obsidian Marka Alanı -->
+            <Border Grid.Column="0" Background="#141210" CornerRadius="15,0,0,15" Padding="26,30">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-            <!-- Logo & Başlık -->
-            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,0,0,14">
-                <Grid Width="88" Height="88" Margin="0,0,0,10" HorizontalAlignment="Center">
-                    <Ellipse Fill="#948428">
-                        <Ellipse.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="1" Opacity="0.45" Color="#EAB308"/>
-                        </Ellipse.Effect>
-                    </Ellipse>
-                    <Image Source="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.png" 
-                           Width="84" Height="84" 
-                           Stretch="UniformToFill" 
-                           HorizontalAlignment="Center" 
-                           VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality">
-                        <Image.Clip>
-                            <EllipseGeometry Center="42,42" RadiusX="42" RadiusY="42"/>
-                        </Image.Clip>
-                    </Image>
-                    <Ellipse Stroke="#EAB308" StrokeThickness="2.5" Fill="Transparent" IsHitTestVisible="False"/>
+                    <!-- Logo & Marka -->
+                    <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border Width="78" Height="78" CornerRadius="39" Margin="0,0,0,18"
+                                Background="#1E1B18" BorderBrush="#C49A45" BorderThickness="1.5"
+                                HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/ERP.Desktop;component/Assets/AppLogo.png"
+                                   Width="72" Height="72"
+                                   Stretch="UniformToFill"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="36,36" RadiusX="36" RadiusY="36"/>
+                                </Image.Clip>
+                            </Image>
+                        </Border>
+
+                        <TextBlock Text="PURE ACCESSORY" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="#FAF8F5" HorizontalAlignment="Center"/>
+                        <Border Width="40" Height="2" Background="#C49A45" CornerRadius="1"
+                                Margin="0,12,0,12" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Satış &amp; Finans Yönetim Sistemi" FontSize="12"
+                                   Foreground="#A8A29E" TextAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Alt DB Durumu & Sürüm -->
+                    <StackPanel Grid.Row="1">
+                        <Border Background="#1E1B18" CornerRadius="8" Padding="10,8" Margin="0,0,0,10"
+                                BorderBrush="#2E2925" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Ellipse x:Name="DotDbStatus" Width="8" Height="8" Fill="#C49A45" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="TxtDbStatus" Text="Veritabanı: Kontrol ediliyor..."
+                                           FontSize="10.5" Foreground="#D6D3D1" FontWeight="Medium"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="TxtLoginVersion" Text="v1.0.52" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="#C49A45" HorizontalAlignment="Center"
+                                   Typography.NumeralAlignment="Tabular"/>
+                    </StackPanel>
                 </Grid>
-                <TextBlock Text="Pure Accessory Otomasyon" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
-                <TextBlock Text="Satış &amp; Finans Yönetim Sistemi" FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-            </StackPanel>
-
-            <!-- DİNAMİK KULLANICI SEÇİM KARTLARI -->
-            <Border Grid.Row="2" Background="#1E293B" CornerRadius="12" Padding="10" Margin="0,0,0,16" BorderBrush="#334155" BorderThickness="1">
-                <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl x:Name="UsersCardsItemsControl">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel HorizontalAlignment="Center"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border x:Name="CardBorder" MouseLeftButtonDown="UserCard_Click"
-                                        Background="#0F172A" BorderBrush="#334155" BorderThickness="1.5" CornerRadius="10"
-                                        Padding="12,8" Margin="4" Cursor="Hand" MinWidth="120">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <TextBlock Text="{Binding RoleDisplayName}" FontSize="11" Foreground="#93C5FD" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="{Binding FullName}" FontSize="13" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                        <TextBlock Text="{Binding StatusDisplayName}" FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
             </Border>
 
-            <!-- Şifre Giriş Alanı -->
-            <StackPanel Grid.Row="3" Margin="0,0,0,16">
-                <Grid Margin="0,0,0,6">
-                    <TextBlock Text="Giriş Şifresi / PIN:" FontSize="13" FontWeight="SemiBold" Foreground="#CBD5E1"/>
-                    <TextBlock x:Name="TxtSelectedUserLabel" Text="Seçili: Yönetici (Admin)" FontSize="12" FontWeight="Bold" Foreground="#3B82F6" HorizontalAlignment="Right"/>
-                </Grid>
-                <Border Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="10" Padding="6,2">
-                    <PasswordBox x:Name="TxtPassword"
-                                 PasswordChar="●"
-                                 FontSize="22"
-                                 FontWeight="Bold"
-                                 Foreground="White"
-                                 Background="Transparent"
-                                 BorderThickness="0"
-                                 HorizontalContentAlignment="Center"
-                                 VerticalContentAlignment="Center"
-                                 Height="44"
-                                 KeyDown="TxtPassword_KeyDown"/>
-                </Border>
+            <!-- SAĞ PANEL: Warm Alabaster Oturum Açma Alanı -->
+            <Grid Grid.Column="1" Margin="32,20,32,26">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Kapat -->
+                    <RowDefinition Height="Auto"/> <!-- Başlık -->
+                    <RowDefinition Height="Auto"/> <!-- Kullanıcı Kartları -->
+                    <RowDefinition Height="Auto"/> <!-- Şifre -->
+                    <RowDefinition Height="Auto"/> <!-- Butonlar & Yükleme -->
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                <!-- Hata Mesajı -->
-                <TextBlock x:Name="TxtError" Text="Hatalı şifre veya kullanıcı pasif! Lütfen şifrenizi kontrol ediniz." FontSize="12" FontWeight="SemiBold"
-                           Foreground="#EF4444" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"/>
-            </StackPanel>
+                <!-- Üst Kapat Butonu -->
+                <Button Grid.Row="0" Content="✕" Click="Close_Click" HorizontalAlignment="Right"
+                        Background="Transparent" Foreground="#6B655E" BorderThickness="0"
+                        FontSize="15" FontWeight="SemiBold" Cursor="Hand" Width="28" Height="28"
+                        ToolTip="Kapat"/>
 
-            <!-- Giriş Butonları & Yükleme Durumu -->
-            <StackPanel Grid.Row="4" Margin="0,0,0,10">
-                <!-- Yükleme İlerleme Durumu (Giriş yapıldığında görünür) -->
-                <StackPanel x:Name="LoadingPanel" Visibility="Collapsed" Margin="0,0,0,12">
-                    <ProgressBar x:Name="PbLoading" IsIndeterminate="True" Height="6" Background="#1E293B" Foreground="#3B82F6" BorderThickness="0" Margin="0,0,0,8"/>
-                    <TextBlock x:Name="TxtLoadingStatus" Text="Veritabanı hazırlanıyor..." FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" TextAlignment="Center"/>
+                <!-- Başlık -->
+                <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                    <TextBlock Text="Oturum Aç" FontSize="24" FontWeight="SemiBold" Foreground="#1C1917"/>
+                    <TextBlock Text="Devam etmek için kullanıcınızı seçip şifrenizi girin"
+                               FontSize="12.5" Foreground="#6B655E" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <Button x:Name="BtnLogin" Content="🔑 Giriş Yap" Click="Login_Click"
-                        Background="#2563EB" Foreground="White" FontSize="15" FontWeight="Bold"
-                        Padding="0,13" BorderThickness="0" Cursor="Hand" Margin="0,0,0,10">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="10"/>
-                        </Style>
-                    </Button.Resources>
-                </Button>
+                <!-- Dinamik Kullanıcı Seçim Kartları -->
+                <Border Grid.Row="2" Background="#EFECE5" CornerRadius="10" Padding="6"
+                        Margin="0,0,0,16" BorderBrush="#E5DFD5" BorderThickness="1">
+                    <ScrollViewer MaxHeight="116" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="UsersCardsItemsControl">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel HorizontalAlignment="Center"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="CardBorder" MouseLeftButtonDown="UserCard_Click"
+                                            Background="#FFFFFF" BorderBrush="#E5DFD5" BorderThickness="1.5" CornerRadius="8"
+                                            Padding="12,8" Margin="4" Cursor="Hand" MinWidth="112">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding RoleDisplayName}" FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="#B08938" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding FullName}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="#1C1917" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                            <TextBlock Text="{Binding StatusDisplayName}" FontSize="9" FontWeight="Medium"
+                                                       Foreground="#6B655E" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
 
-                <Button x:Name="BtnExit" Content="Uygulamadan Çık" Click="Close_Click"
-                        Background="#1E293B" Foreground="#94A3B8" FontSize="13" FontWeight="SemiBold"
-                        Padding="0,10" BorderThickness="0" Cursor="Hand">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="8"/>
-                        </Style>
-                    </Button.Resources>
-                </Button>
-            </StackPanel>
+                <!-- Şifre Giriş Alanı -->
+                <StackPanel Grid.Row="3" Margin="0,0,0,16">
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock Text="Giriş Şifresi / PIN" FontSize="12" FontWeight="SemiBold" Foreground="#1C1917"/>
+                        <TextBlock x:Name="TxtSelectedUserLabel" Text="Seçili: Yönetici" FontSize="12"
+                                   FontWeight="SemiBold" Foreground="#B08938" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Border Background="#FFFFFF" BorderBrush="#C49A45" BorderThickness="1.5" CornerRadius="8" Padding="8,2">
+                        <PasswordBox x:Name="TxtPassword"
+                                     PasswordChar="●"
+                                     FontSize="20"
+                                     FontWeight="SemiBold"
+                                     Foreground="#1C1917"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     HorizontalContentAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     Height="40"
+                                     KeyDown="TxtPassword_KeyDown"/>
+                    </Border>
+                    <TextBlock x:Name="TxtError" Text="Hatalı şifre veya kullanıcı pasif! Lütfen şifrenizi kontrol ediniz."
+                               FontSize="11.5" FontWeight="SemiBold" Foreground="#B53D2B"
+                               HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"/>
+                </StackPanel>
 
-            <!-- Alt Bilgi & DB Bağlantı Durumu -->
-            <StackPanel Grid.Row="5" VerticalAlignment="Bottom">
-                <!-- DB Bağlantı Çubuğu -->
-                <Border Background="#1E293B" CornerRadius="8" Padding="10,7" Margin="0,0,0,6" BorderBrush="#334155" BorderThickness="1">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Ellipse x:Name="DotDbStatus" Width="9" Height="9" Fill="#EAB308" Margin="0,0,8,0"/>
-                        <TextBlock x:Name="TxtDbStatus" Text="Veritabanı: Kontrol ediliyor..." FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold"/>
+                <!-- Yükleme & Giriş Butonları -->
+                <StackPanel Grid.Row="4">
+                    <StackPanel x:Name="LoadingPanel" Visibility="Collapsed" Margin="0,0,0,10">
+                        <ProgressBar x:Name="PbLoading" IsIndeterminate="True" Height="4"
+                                     Background="#E5DFD5" Foreground="#B08938" BorderThickness="0" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="TxtLoadingStatus" Text="Veritabanı hazırlanıyor..."
+                                   FontSize="11.5" Foreground="#6B655E" FontWeight="SemiBold" TextAlignment="Center"/>
                     </StackPanel>
-                </Border>
 
-                <!-- İpucu -->
-                <Border Background="#0F172A" CornerRadius="8" Padding="8,4">
-                    <TextBlock Text="💡 Not: Yukarıdaki kullanıcı kartına tıklayabilir veya şifrenizle giriş yapabilirsiniz."
-                               FontSize="10" Foreground="#64748B" TextAlignment="Center"/>
-                </Border>
-            </StackPanel>
+                    <Button x:Name="BtnLogin" Content="Giriş Yap" Click="Login_Click"
+                            Style="{StaticResource PrimaryButton}" FontSize="14" Padding="0,11" Margin="0,0,0,8"/>
+
+                    <Button x:Name="BtnExit" Content="Uygulamadan Çık" Click="Close_Click"
+                            Style="{StaticResource SecondaryButton}" FontSize="12.5" Padding="0,9"/>
+                </StackPanel>
+            </Grid>
         </Grid>
     </Border>
 </Window>
