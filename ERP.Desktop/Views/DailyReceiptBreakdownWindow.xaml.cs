@@ -52,9 +52,9 @@ public partial class DailyReceiptBreakdownWindow : Window
             TxtDistinctSubInfo.Text = _data.TotalDistinctProducts > 0 ? "Farklı kalem ürün sayısı" : "0 çeşit";
 
             TxtTotalRevenue.Text = $"₺{_data.TotalRevenue:N2}";
-            TxtCashShare.Text = $"💵 Nakit: ₺{_data.CashRevenue:N2}";
-            TxtCardShare.Text = $"💳 Kart: ₺{_data.CreditCardRevenue:N2}";
-            TxtOnAccountShare.Text = $"📝 Veresiye: ₺{_data.OnAccountRevenue:N2}";
+            TxtCashShare.Text = $"Nakit: ₺{_data.CashRevenue:N2}";
+            TxtCardShare.Text = $"Kart: ₺{_data.CreditCardRevenue:N2}";
+            TxtOnAccountShare.Text = $"Veresiye: ₺{_data.OnAccountRevenue:N2}";
 
             // 2. Satılan Ürünler Tablosunu Filtrele ve Bağla
             ApplyProductFilter();

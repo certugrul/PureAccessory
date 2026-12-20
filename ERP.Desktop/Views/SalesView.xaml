@@ -271,21 +271,14 @@
                     </Grid>
 
                     <DataGrid Grid.Row="1" x:Name="CartGrid" AutoGenerateColumns="False" Background="White"
-                              BorderBrush="#E2E8F0" BorderThickness="1" RowHeight="44" ColumnHeaderHeight="36"
-                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F1F5F9"
+                              BorderBrush="#E5DFD5" BorderThickness="1" RowHeight="44"
+                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2EFE9"
                               HeadersVisibility="Column" CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single"
-                              PreviewKeyDown="CartGrid_PreviewKeyDown" MouseDoubleClick="CartGrid_MouseDoubleClick" ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                        <DataGrid.Resources>
-                            <Style TargetType="DataGridColumnHeader">
-                                <Setter Property="Background" Value="#F8FAFC"/>
-                                <Setter Property="Foreground" Value="#475569"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="FontSize" Value="12"/>
-                                <Setter Property="Padding" Value="6,0"/>
-                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                                <Setter Property="BorderBrush" Value="#E2E8F0"/>
-                            </Style>
-                        </DataGrid.Resources>
+                              ColumnHeaderStyle="{StaticResource AtelierDataGridHeaderStyle}"
+                              CellStyle="{StaticResource AtelierDataGridCellStyle}"
+                              RowStyle="{StaticResource AtelierDataGridRowStyle}"
+                              PreviewKeyDown="CartGrid_PreviewKeyDown" MouseDoubleClick="CartGrid_MouseDoubleClick"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
                         <DataGrid.ContextMenu>
                             <ContextMenu>
@@ -381,202 +374,143 @@
                 </Grid>
             </Border>
 
-            <!-- SAĞ: SATIŞ ÖZETİ VE ÖDEME KARTI -->
-            <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="16" BorderBrush="#E2E8F0" BorderThickness="1">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel>
-                        <TextBlock Text="Satış ve Ödeme Özeti" FontSize="17" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,10"/>
+            <!-- SAĞ: SATIŞ ÖZETİ VE ÖDEME KARTI (Scrollsuz, Tam Ekrana Sığan Düzen) -->
+            <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="16" BorderBrush="#E5DFD5" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/> <!-- Başlık -->
+                        <RowDefinition Height="Auto"/> <!-- İşlem Tarihi -->
+                        <RowDefinition Height="Auto"/> <!-- Fiş İndirimi -->
+                        <RowDefinition Height="Auto"/> <!-- Tutar Satırları -->
+                        <RowDefinition Height="*"/>    <!-- Esnek Boşluk -->
+                        <RowDefinition Height="Auto"/> <!-- Aksiyon Butonları -->
+                    </Grid.RowDefinitions>
 
-                        <!-- İşlem Tarihi -->
-                        <Grid Margin="0,0,0,3">
-                            <TextBlock Text="İşlem Tarihi:" FontSize="12" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
-                            <TextBlock Text="🔍 Fiş Dökümü" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Text="Satış Özeti" FontSize="17" FontWeight="SemiBold" Foreground="#1C1917" Margin="0,0,0,10"/>
+
+                    <!-- İşlem Tarihi -->
+                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="İşlem Tarihi" FontSize="11.5" FontWeight="SemiBold" Foreground="#57534E" VerticalAlignment="Center"/>
+                            <TextBlock Text="Fiş Dökümü (F6)" FontSize="11" FontWeight="SemiBold" Foreground="#8C6B23" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
-                        <Border x:Name="BtnSaleSessionDateCard" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1.5" CornerRadius="8" Padding="10,6" Margin="0,0,0,10"
+                        <Border x:Name="BtnSaleSessionDateCard" Background="#FAF8F4" BorderBrush="#E5DFD5" BorderThickness="1" CornerRadius="8" Padding="10,7"
                                 Cursor="Hand" MouseLeftButtonDown="SaleSessionDate_Click" ToolTip="Tıklayarak bu günün fiş dökümünü görüntüleyin">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="📅" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtSaleSessionDate" Text="08.10.2026" FontSize="13" FontWeight="Bold" Foreground="#0F172A"/>
-                                    <TextBlock x:Name="TxtSaleSessionInfo" Text="Günün Fiş Dökümünü Gör" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtSaleSessionDate" Text="08.10.2026" FontSize="13.5" FontWeight="Bold" Foreground="#1C1917"/>
+                                    <TextBlock x:Name="TxtSaleSessionInfo" Text="Günün Fiş Dökümünü Gör" FontSize="10" FontWeight="SemiBold" Foreground="#6B655E"/>
                                 </StackPanel>
-                                <Border Grid.Column="2" Background="#DBEAFE" CornerRadius="5" Padding="5,3" VerticalAlignment="Center">
-                                    <TextBlock Text="📋 Fişler" FontSize="9.5" FontWeight="Bold" Foreground="#1D4ED8"/>
+                                <Border Grid.Column="1" Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                    <TextBlock Text="Fişler" FontSize="10.5" FontWeight="SemiBold" Foreground="#8C6B23"/>
                                 </Border>
                             </Grid>
                         </Border>
+                    </StackPanel>
 
-                        <!-- GENEL FİŞ İNDİRİMİ KUTUSU (YENİ!) -->
-                        <Border Background="#FEFCE8" BorderBrush="#FEF08A" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="🏷️ Fiş İndirimi (Genel)" FontSize="11.5" FontWeight="Bold" Foreground="#854D0E" VerticalAlignment="Center"/>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <RadioButton x:Name="RbReceiptDiscAmount" Content="₺" IsChecked="True" Checked="ReceiptDiscountType_Changed"
-                                                     FontSize="11" FontWeight="Bold" Foreground="#713F12" Margin="0,0,6,0" Cursor="Hand"/>
-                                        <RadioButton x:Name="RbReceiptDiscPercent" Content="%" Checked="ReceiptDiscountType_Changed"
-                                                     FontSize="11" FontWeight="Bold" Foreground="#713F12" Cursor="Hand"/>
-                                    </StackPanel>
-                                </Grid>
+                    <!-- GENEL FİŞ İNDİRİMİ KUTUSU -->
+                    <Border Grid.Row="2" Background="#FDFBF5" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,5">
+                                <TextBlock Text="Fiş İndirimi (Genel)" FontSize="11.5" FontWeight="SemiBold" Foreground="#8C6B23" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <RadioButton x:Name="RbReceiptDiscAmount" Content="₺" IsChecked="True" Checked="ReceiptDiscountType_Changed"
+                                                 FontSize="11" FontWeight="Bold" Foreground="#57534E" Margin="0,0,8,0" Cursor="Hand"/>
+                                    <RadioButton x:Name="RbReceiptDiscPercent" Content="%" Checked="ReceiptDiscountType_Changed"
+                                                 FontSize="11" FontWeight="Bold" Foreground="#57534E" Cursor="Hand"/>
+                                </StackPanel>
+                            </Grid>
 
-                                <!-- Input ve Butonlar -->
-                                <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtReceiptDiscount" Grid.Column="0" Height="32" FontSize="13" FontWeight="Bold"
-                                             Padding="6,2" VerticalContentAlignment="Center" BorderBrush="#FDE047"
-                                             TextChanged="ReceiptDiscount_TextChanged" ToolTip="Tüm fişe genel indirim uygulayın"/>
-                                    <Button Grid.Column="1" Content="✕ Sıfırla" Click="ClearReceiptDiscount_Click" Margin="6,0,0,0" Padding="8,4"
-                                            Background="#FEF2F2" Foreground="#DC2626" BorderBrush="#FECACA" BorderThickness="1"
-                                            FontWeight="SemiBold" FontSize="10.5" Cursor="Hand">
-                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
-                                    </Button>
-                                </Grid>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtReceiptDiscount" Grid.Column="0" Height="30" FontSize="13" FontWeight="Bold"
+                                         Padding="8,2" VerticalContentAlignment="Center" BorderBrush="#DCD5C9"
+                                         TextChanged="ReceiptDiscount_TextChanged" ToolTip="Tüm fişe genel indirim uygulayın"/>
+                                <Button Grid.Column="1" Content="Sıfırla" Click="ClearReceiptDiscount_Click" Margin="6,0,0,0" Padding="9,4"
+                                        Background="#FEF2F2" Foreground="#B53D2B" BorderBrush="#FECACA" BorderThickness="1"
+                                        FontWeight="SemiBold" FontSize="11" Cursor="Hand">
+                                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
+                                </Button>
+                            </Grid>
 
-                                <!-- Hızlı Fiş İndirimi Butonları -->
-                                <WrapPanel Orientation="Horizontal">
-                                    <WrapPanel.Resources>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Margin" Value="0,0,4,3"/>
-                                            <Setter Property="Padding" Value="7,3"/>
-                                            <Setter Property="Background" Value="#FEF08A"/>
-                                            <Setter Property="Foreground" Value="#713F12"/>
-                                            <Setter Property="FontWeight" Value="Bold"/>
-                                            <Setter Property="FontSize" Value="10.5"/>
-                                            <Setter Property="BorderThickness" Value="0"/>
-                                            <Setter Property="Cursor" Value="Hand"/>
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </WrapPanel.Resources>
-                                    <Button Content="%5" Click="QuickReceiptDiscount_Click" Tag="%5"/>
-                                    <Button Content="%10" Click="QuickReceiptDiscount_Click" Tag="%10"/>
-                                    <Button Content="%15" Click="QuickReceiptDiscount_Click" Tag="%15"/>
-                                    <Button Content="10 ₺" Click="QuickReceiptDiscount_Click" Tag="10"/>
-                                    <Button Content="20 ₺" Click="QuickReceiptDiscount_Click" Tag="20"/>
-                                    <Button Content="50 ₺" Click="QuickReceiptDiscount_Click" Tag="50"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Tutar Satırları -->
-                        <Border Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,0,12">
-                            <StackPanel>
-                                <!-- Brüt Ara Toplam -->
-                                <Grid Margin="0,0,0,4">
-                                    <TextBlock Text="Brüt Ara Toplam" Foreground="#64748B" FontSize="12"/>
-                                    <TextBlock x:Name="SubTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1E293B" FontSize="12"/>
-                                </Grid>
-
-                                <!-- Satır İndirimleri Toplamı (varsa) -->
-                                <Grid x:Name="RowLineDiscounts" Margin="0,0,0,4" Visibility="Collapsed">
-                                    <TextBlock Text="Ürün İndirimleri" Foreground="#DC2626" FontSize="11.5"/>
-                                    <TextBlock x:Name="LineDiscountsText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#DC2626" FontSize="11.5"/>
-                                </Grid>
-
-                                <!-- Fiş İndirimi Toplamı (varsa) -->
-                                <Grid x:Name="RowReceiptDiscount" Margin="0,0,0,4" Visibility="Collapsed">
-                                    <TextBlock Text="Fiş İndirimi" Foreground="#DC2626" FontSize="11.5"/>
-                                    <TextBlock x:Name="ReceiptDiscountText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#DC2626" FontSize="11.5"/>
-                                </Grid>
-
-                                <!-- Toplam KDV -->
-                                <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="Toplam KDV" Foreground="#64748B" FontSize="12"/>
-                                    <TextBlock x:Name="VatTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1E293B" FontSize="12"/>
-                                </Grid>
-
-                                <Separator Margin="0,2,0,6"/>
-
-                                <!-- Genel Toplam -->
-                                <Grid>
-                                    <TextBlock Text="GENEL TOPLAM" FontWeight="Bold" FontSize="13" Foreground="#0F172A" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="GrandTotalText" Text="₺0,00" HorizontalAlignment="Right" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Ödeme Yöntemi -->
-                        <TextBlock Text="Ödeme Yöntemi" FontSize="13" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6"/>
-                        <StackPanel Orientation="Vertical" Margin="0,0,0,10">
-                            <RadioButton x:Name="RbCash" Content="💵 Nakit" IsChecked="True" Checked="PaymentType_Changed" FontSize="13" Margin="0,0,0,6" Cursor="Hand"/>
-                            <RadioButton x:Name="RbCreditCard" Content="💳 Kredi Kartı" Checked="PaymentType_Changed" FontSize="13" Margin="0,0,0,6" Cursor="Hand"/>
-                            <RadioButton x:Name="RbSplit" Content="⚖️ Parçalı / Kısmi (Nakit + Kart)" Checked="PaymentType_Changed" FontSize="13" Margin="0,0,0,6" Cursor="Hand"/>
-                            <RadioButton x:Name="RbOnAccount" Content="📝 Veresiye / Cari" Checked="PaymentType_Changed" FontSize="13" Cursor="Hand"/>
+                            <WrapPanel Orientation="Horizontal">
+                                <WrapPanel.Resources>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Margin" Value="0,0,4,3"/>
+                                        <Setter Property="Padding" Value="7,2"/>
+                                        <Setter Property="Background" Value="#FAF1DC"/>
+                                        <Setter Property="Foreground" Value="#8C6B23"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="FontSize" Value="10.5"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </WrapPanel.Resources>
+                                <Button Content="%5" Click="QuickReceiptDiscount_Click" Tag="%5"/>
+                                <Button Content="%10" Click="QuickReceiptDiscount_Click" Tag="%10"/>
+                                <Button Content="%15" Click="QuickReceiptDiscount_Click" Tag="%15"/>
+                                <Button Content="10 ₺" Click="QuickReceiptDiscount_Click" Tag="10"/>
+                                <Button Content="20 ₺" Click="QuickReceiptDiscount_Click" Tag="20"/>
+                                <Button Content="50 ₺" Click="QuickReceiptDiscount_Click" Tag="50"/>
+                            </WrapPanel>
                         </StackPanel>
+                    </Border>
 
-                        <!-- Parçalı Ödeme Giriş Paneli -->
-                        <Border x:Name="PanelSplitPayment" Visibility="Collapsed" Background="#EFF6FF" CornerRadius="10" Padding="12,10" Margin="0,0,0,12" BorderBrush="#BFDBFE" BorderThickness="1.5">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,8">
-                                    <TextBlock Text="⚖️ Parçalı Ödeme Dağılımı" FontWeight="Bold" FontSize="12.5" Foreground="#1E40AF" VerticalAlignment="Center"/>
-                                    <Button Content="⚖️ %50 / %50 Böl" Click="SplitFiftyFifty_Click" HorizontalAlignment="Right" Padding="8,3"
-                                            Background="#DBEAFE" Foreground="#1E40AF" FontWeight="Bold" FontSize="10.5" BorderThickness="0" Cursor="Hand">
-                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
-                                    </Button>
-                                </Grid>
+                    <!-- Tutar Satırları -->
+                    <Border Grid.Row="3" Background="#F7F5F0" BorderBrush="#E5DFD5" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,4">
+                                <TextBlock Text="Brüt Ara Toplam" Foreground="#6B655E" FontSize="12"/>
+                                <TextBlock x:Name="SubTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1C1917" FontSize="12"/>
+                            </Grid>
 
-                                <!-- Nakit Girişi -->
-                                <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="💵 Nakit Tutar (₺)" FontSize="11" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,2"/>
-                                        <TextBox x:Name="TxtSplitCash" Height="34" FontSize="14" FontWeight="Bold" Foreground="#0F172A"
-                                                 Padding="8,0" VerticalContentAlignment="Center" BorderBrush="#93C5FD" TextChanged="SplitAmounts_TextChanged"/>
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="Kalanı Yaz" Click="SplitFillCash_Click" Margin="6,16,0,0" Padding="8,0" Height="34"
-                                            Background="#FFFFFF" Foreground="#1E40AF" BorderBrush="#93C5FD" BorderThickness="1"
-                                            FontWeight="Bold" FontSize="10.5" Cursor="Hand" ToolTip="Kalan tutarı Nakit olarak doldurur">
-                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
-                                    </Button>
-                                </Grid>
+                            <Grid x:Name="RowLineDiscounts" Margin="0,0,0,4" Visibility="Collapsed">
+                                <TextBlock Text="Ürün İndirimleri" Foreground="#B53D2B" FontSize="11.5"/>
+                                <TextBlock x:Name="LineDiscountsText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#B53D2B" FontSize="11.5"/>
+                            </Grid>
 
-                                <!-- Kredi Kartı Girişi -->
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="💳 Kredi Kartı Tutar (₺)" FontSize="11" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,2"/>
-                                        <TextBox x:Name="TxtSplitCard" Height="34" FontSize="14" FontWeight="Bold" Foreground="#0F172A"
-                                                 Padding="8,0" VerticalContentAlignment="Center" BorderBrush="#93C5FD" TextChanged="SplitAmounts_TextChanged"/>
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="Kalanı Yaz" Click="SplitFillCard_Click" Margin="6,16,0,0" Padding="8,0" Height="34"
-                                            Background="#FFFFFF" Foreground="#1E40AF" BorderBrush="#93C5FD" BorderThickness="1"
-                                            FontWeight="Bold" FontSize="10.5" Cursor="Hand" ToolTip="Kalan tutarı Kredi Kartı olarak doldurur">
-                                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
-                                    </Button>
-                                </Grid>
+                            <Grid x:Name="RowReceiptDiscount" Margin="0,0,0,4" Visibility="Collapsed">
+                                <TextBlock Text="Fiş İndirimi" Foreground="#B53D2B" FontSize="11.5"/>
+                                <TextBlock x:Name="ReceiptDiscountText" Text="-₺0,00" HorizontalAlignment="Right" FontWeight="Bold" Foreground="#B53D2B" FontSize="11.5"/>
+                            </Grid>
 
-                                <!-- Canlı Kalan / Durum Bilgisi -->
-                                <Border x:Name="BadgeSplitStatus" Background="#DCFCE7" CornerRadius="6" Padding="8,6" BorderBrush="#86EFAC" BorderThickness="1">
-                                    <TextBlock x:Name="TxtSplitStatus" Text="✅ Toplam Tutara Eşit" FontSize="11" FontWeight="Bold" Foreground="#166534" TextAlignment="Center"/>
-                                </Border>
-                            </StackPanel>
-                        </Border>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="Toplam KDV" Foreground="#6B655E" FontSize="12"/>
+                                <TextBlock x:Name="VatTotalText" Text="₺0,00" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#1C1917" FontSize="12"/>
+                            </Grid>
 
-                        <!-- Satışı Tamamla Butonu -->
-                        <Button x:Name="BtnCompleteSale" Content="✅ Satışı Tamamla" Click="CompleteSale_Click"
-                                Background="#059669" Foreground="White" FontSize="15" FontWeight="Bold"
-                                Padding="0,11" BorderThickness="0" Cursor="Hand">
+                            <Separator Background="#E5DFD5" Margin="0,0,0,8"/>
+
+                            <Grid>
+                                <TextBlock Text="GENEL TOPLAM" FontWeight="Bold" FontSize="12.5" Foreground="#1C1917" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="GrandTotalText" Text="₺0,00" HorizontalAlignment="Right" FontSize="24" FontWeight="Bold" Foreground="#1C1917"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Alt Aksiyon Butonları -->
+                    <StackPanel Grid.Row="5" Margin="0,10,0,0">
+                        <TextBlock Text="Ödeme türü onay penceresinde seçilir." FontSize="11" Foreground="#6B655E" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+
+                        <Button x:Name="BtnCompleteSale" Content="Satışı Tamamla" Click="CompleteSale_Click"
+                                Background="#1F6F50" Foreground="White" FontSize="15" FontWeight="SemiBold"
+                                Padding="0,13" BorderThickness="0" Cursor="Hand">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="8"/>
@@ -584,10 +518,9 @@
                             </Button.Resources>
                         </Button>
 
-                        <!-- Fişi İptal Et Butonu -->
-                        <Button x:Name="BtnCancelReceiptBottom" Content="❌ Fişi İptal Et" Click="CancelReceipt_Click" Margin="0,8,0,0"
-                                Background="#FEF2F2" Foreground="#DC2626" BorderBrush="#FECACA" BorderThickness="1"
-                                FontSize="12.5" FontWeight="Bold" Padding="0,8" Cursor="Hand" ToolTip="Açık fişi tamamen iptal eder (Kısayol: F4)">
+                        <Button x:Name="BtnCancelReceiptBottom" Content="Fişi İptal Et (F4)" Click="CancelReceipt_Click" Margin="0,8,0,0"
+                                Background="#FEF2F2" Foreground="#B53D2B" BorderBrush="#FECACA" BorderThickness="1"
+                                FontSize="12.5" FontWeight="SemiBold" Padding="0,9" Cursor="Hand" ToolTip="Açık fişi tamamen iptal eder (Kısayol: F4)">
                             <Button.Resources>
                                 <Style TargetType="Border">
                                     <Setter Property="CornerRadius" Value="8"/>
@@ -595,7 +528,7 @@
                             </Button.Resources>
                         </Button>
                     </StackPanel>
-                </ScrollViewer>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

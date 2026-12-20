@@ -41,10 +41,10 @@ public class DailyReceiptRow
     public string FormattedTotal => $"₺{GrandTotal:N2}";
     public string PaymentTypeBadge => PaymentType switch
     {
-        "Nakit" => "💵 Nakit",
-        "Kredi Kartı" or "Kart" => "💳 Kredi Kartı",
-        "Parçalı" => $"⚖️ Parçalı (₺{CashAmount:N0} N + ₺{CardAmount:N0} K)",
-        "Veresiye" => "📝 Veresiye",
+        "Nakit" => "Nakit",
+        "Kredi Kartı" or "Kart" => "Kredi Kartı",
+        "Parçalı" => $"Parçalı (₺{CashAmount:N0} N + ₺{CardAmount:N0} K)",
+        "Veresiye" => "Veresiye",
         _ => PaymentType
     };
     public string FormattedPaymentDetails => PaymentType == "Parçalı"

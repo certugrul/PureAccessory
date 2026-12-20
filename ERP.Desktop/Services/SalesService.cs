@@ -43,7 +43,8 @@ public class SalesService
         DateTime? customDate = null, 
         decimal receiptDiscount = 0,
         decimal cashAmount = 0,
-        decimal cardAmount = 0)
+        decimal cardAmount = 0,
+        int? customerId = null)
     {
         var itemsList = cartItems.ToList();
         if (itemsList.Count == 0)
@@ -80,7 +81,8 @@ public class SalesService
         var sale = new Sale
         {
             SaleDate = saleDate,
-            PaymentType = paymentType
+            PaymentType = paymentType,
+            CustomerId = customerId
         };
 
         decimal grossTotal = itemsList.Sum(c => c.GrossTotal);
@@ -146,8 +148,16 @@ public class SalesService
         }
         else if (paymentType == "Parçalı")
         {
+            if (cashAmount <= 0m || cardAmount <= 0m)
+            {
+                throw new InvalidOperationException("Parçalı ödemede hem Nakit hem Kredi Kartı tutarı 0'dan büyük olmalıdır.");
+            }
             sale.CashAmount = Math.Round(cashAmount, 2);
-            sale.CardAmount = Math.Round(cardAmount, 2);
+            sale.CardAmount = Math.Round(sale.GrandTotal - sale.CashAmount, 2);
+            if (sale.CardAmount <= 0m)
+            {
+                throw new InvalidOperationException("Parçalı ödeme dağılımı genel toplam ile uyuşmuyor.");
+            }
         }
         else
         {
@@ -166,12 +176,13 @@ public class SalesService
                 await conn.OpenAsync();
 
                 var saleSql = @"
-                    INSERT INTO Sales (WarehouseId, SaleDate, SubTotal, VatTotal, GrandTotal, CostTotal, PaymentType, DiscountTotal, CashAmount, CardAmount)
-                    VALUES (@WarehouseId, @SaleDate, @SubTotal, @VatTotal, @GrandTotal, @CostTotal, @PaymentType, @DiscountTotal, @CashAmount, @CardAmount);
+                    INSERT INTO Sales (WarehouseId, CustomerId, SaleDate, SubTotal, VatTotal, GrandTotal, CostTotal, PaymentType, DiscountTotal, CashAmount, CardAmount)
+                    VALUES (@WarehouseId, @CustomerId, @SaleDate, @SubTotal, @VatTotal, @GrandTotal, @CostTotal, @PaymentType, @DiscountTotal, @CashAmount, @CardAmount);
                     SELECT SCOPE_IDENTITY();";
 
                 await using var cmd = conn.CreateCommand(saleSql);
                 cmd.AddParam("WarehouseId", defaultWh.Id);
+                cmd.AddParam("CustomerId", (object?)sale.CustomerId ?? DBNull.Value);
                 cmd.AddParam("SaleDate", sale.SaleDate);
                 cmd.AddParam("SubTotal", sale.SubTotal);
                 cmd.AddParam("VatTotal", sale.VatTotal);
@@ -224,7 +235,11 @@ public class SalesService
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[SalesService] Satış veritabanı kayıt hatası: {ex.Message}");
+                throw new InvalidOperationException($"Satış veritabanına kaydedilemedi: {ex.Message}", ex);
+            }
         }
         else if (sale.CardAmount > 0)
         {
@@ -545,16 +560,27 @@ public class SalesService
         {
             var itemsToRefund = new List<(int ProductId, decimal Quantity)>();
             bool saleFound = false;
+            decimal effectiveCashToReverse = 0m;
 
             if (await _dbService.TestConnectionAsync())
             {
                 await using var conn = _dbService.CreateConnection();
                 await conn.OpenAsync();
 
-                await using (var checkCmd = conn.CreateCommand("SELECT COUNT(*) FROM Sales WHERE Id = @SaleId"))
+                await using (var checkCmd = conn.CreateCommand("SELECT PaymentType, GrandTotal, COALESCE(CashAmount, 0), COALESCE(CardAmount, 0) FROM Sales WHERE Id = @SaleId"))
                 {
                     checkCmd.AddParam("SaleId", saleId);
-                    saleFound = Convert.ToInt32(await checkCmd.ExecuteScalarAsync()) > 0;
+                    await using var saleReader = await checkCmd.ExecuteReaderAsync();
+                    if (await saleReader.ReadAsync())
+                    {
+                        saleFound = true;
+                        var pType = saleReader.GetString(0);
+                        var gTotal = saleReader.GetDecimal(1);
+                        var cAmt = saleReader.GetDecimal(2);
+                        effectiveCashToReverse = pType == "Parçalı"
+                            ? cAmt
+                            : (pType == "Nakit" ? gTotal : 0m);
+                    }
                 }
 
                 if (saleFound)
@@ -605,18 +631,28 @@ public class SalesService
                     await conn.OpenAsync();
 
                     // Kasa hareketlerini sil (bu satışla ilgili olanlar)
-                    var delCashSql = "DELETE FROM CashTransactions WHERE Description LIKE @Pattern";
+                    var delCashSql = "DELETE FROM CashTransactions WHERE (SourceDocumentType = 'SALE' AND SourceDocumentId = @SaleId) OR Description LIKE @Pattern";
                     await using (var cmdCash = conn.CreateCommand(delCashSql))
                     {
+                        cmdCash.AddParam("SaleId", saleId);
                         cmdCash.AddParam("Pattern", $"%Satış #{saleId}%");
                         await cmdCash.ExecuteNonQueryAsync();
                     }
 
-                    // POS hareketlerini sil
-                    var delPosSql = "DELETE FROM PosTransactions WHERE Description LIKE @Pattern";
+                    // Kasa bakiyesini geri düş
+                    if (effectiveCashToReverse > 0m)
+                    {
+                        var revCashSql = _dbService.NormalizeSql("UPDATE CashAccounts SET Balance = Balance - @Amt WHERE Id = 1;");
+                        await using var cmdRev = conn.CreateCommand(revCashSql);
+                        cmdRev.AddParam("Amt", effectiveCashToReverse);
+                        await cmdRev.ExecuteNonQueryAsync();
+                    }
+
+                    // POS hareketlerini sil (SaleId üzerinden kesin eşleşme)
+                    var delPosSql = "DELETE FROM PosTransactions WHERE SaleId = @SaleId";
                     await using (var cmdPos = conn.CreateCommand(delPosSql))
                     {
-                        cmdPos.AddParam("Pattern", $"%Satış #{saleId}%");
+                        cmdPos.AddParam("SaleId", saleId);
                         await cmdPos.ExecuteNonQueryAsync();
                     }
 
@@ -650,6 +686,12 @@ public class SalesService
                 }
             }
 
+            if (effectiveCashToReverse > 0m)
+            {
+                FinancialSyncBus.Notify(FinancialChangeType.CashSales, -effectiveCashToReverse);
+            }
+            FinancialSyncBus.Notify(FinancialChangeType.PosSales, saleId);
+            FinancialSyncBus.Notify(FinancialChangeType.CariTransaction, saleId);
             return true;
         }
         catch (Exception ex)

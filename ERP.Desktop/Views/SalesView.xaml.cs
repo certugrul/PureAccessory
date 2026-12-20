@@ -708,8 +708,6 @@ public partial class SalesView : Page
 
         Cart.Clear();
         if (TxtReceiptDiscount != null) TxtReceiptDiscount.Text = string.Empty;
-        if (TxtSplitCash != null) TxtSplitCash.Text = string.Empty;
-        if (TxtSplitCard != null) TxtSplitCard.Text = string.Empty;
         _calculatedReceiptDiscount = 0;
         UpdateCartSummary();
 
@@ -816,147 +814,22 @@ public partial class SalesView : Page
         {
             CartCountBadge.Text = totalItems == 0 ? "0 Kalem" : $"{totalItems} Kalem ({totalQuantity} Adet)";
         }
-
-        if (RbSplit?.IsChecked == true)
-        {
-            UpdateSplitPaymentStatusUI();
-        }
     }
-
-    #region Parçalı Ödeme İşlemleri
 
     private decimal _currentGrandTotal = 0;
-    private bool _isUpdatingSplit = false;
-
-    private void PaymentType_Changed(object sender, RoutedEventArgs e)
-    {
-        if (PanelSplitPayment == null) return;
-
-        if (RbSplit?.IsChecked == true)
-        {
-            PanelSplitPayment.Visibility = Visibility.Visible;
-            if (string.IsNullOrWhiteSpace(TxtSplitCash?.Text) && string.IsNullOrWhiteSpace(TxtSplitCard?.Text))
-            {
-                SplitFiftyFifty_Click(sender, e);
-            }
-            else
-            {
-                UpdateSplitPaymentStatusUI();
-            }
-        }
-        else
-        {
-            PanelSplitPayment.Visibility = Visibility.Collapsed;
-        }
-    }
-
-    private void SplitAmounts_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_isUpdatingSplit) return;
-        UpdateSplitPaymentStatusUI();
-    }
-
-    private void SplitFiftyFifty_Click(object sender, RoutedEventArgs e)
-    {
-        _isUpdatingSplit = true;
-        try
-        {
-            decimal half = Math.Round(_currentGrandTotal / 2m, 2);
-            decimal otherHalf = Math.Max(0, _currentGrandTotal - half);
-            if (TxtSplitCash != null) TxtSplitCash.Text = half.ToString("N2", _trCulture);
-            if (TxtSplitCard != null) TxtSplitCard.Text = otherHalf.ToString("N2", _trCulture);
-        }
-        finally
-        {
-            _isUpdatingSplit = false;
-            UpdateSplitPaymentStatusUI();
-        }
-    }
-
-    private void SplitFillCash_Click(object sender, RoutedEventArgs e)
-    {
-        _isUpdatingSplit = true;
-        try
-        {
-            decimal card = ParseDecimalSafe(TxtSplitCard?.Text);
-            decimal remain = Math.Max(0, _currentGrandTotal - card);
-            if (TxtSplitCash != null) TxtSplitCash.Text = remain.ToString("N2", _trCulture);
-        }
-        finally
-        {
-            _isUpdatingSplit = false;
-            UpdateSplitPaymentStatusUI();
-        }
-    }
-
-    private void SplitFillCard_Click(object sender, RoutedEventArgs e)
-    {
-        _isUpdatingSplit = true;
-        try
-        {
-            decimal cash = ParseDecimalSafe(TxtSplitCash?.Text);
-            decimal remain = Math.Max(0, _currentGrandTotal - cash);
-            if (TxtSplitCard != null) TxtSplitCard.Text = remain.ToString("N2", _trCulture);
-        }
-        finally
-        {
-            _isUpdatingSplit = false;
-            UpdateSplitPaymentStatusUI();
-        }
-    }
-
-    private void UpdateSplitPaymentStatusUI()
-    {
-        if (BadgeSplitStatus == null || TxtSplitStatus == null) return;
-
-        decimal cash = ParseDecimalSafe(TxtSplitCash?.Text);
-        decimal card = ParseDecimalSafe(TxtSplitCard?.Text);
-        decimal sum = cash + card;
-        decimal diff = _currentGrandTotal - sum;
-
-        if (Math.Abs(diff) < 0.01m)
-        {
-            BadgeSplitStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DCFCE7"));
-            BadgeSplitStatus.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#86EFAC"));
-            TxtSplitStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#166534"));
-            TxtSplitStatus.Text = $"✅ Ödeme Dengelendi (₺{cash:N2} Nakit + ₺{card:N2} Kart)";
-        }
-        else if (diff > 0)
-        {
-            BadgeSplitStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF3C7"));
-            BadgeSplitStatus.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FDE68A"));
-            TxtSplitStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#92400E"));
-            TxtSplitStatus.Text = $"⚠️ Kalan / Eksik: ₺{diff:N2} (Toplam: ₺{_currentGrandTotal:N2})";
-        }
-        else
-        {
-            decimal excess = Math.Abs(diff);
-            BadgeSplitStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEE2E2"));
-            BadgeSplitStatus.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FECACA"));
-            TxtSplitStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#991B1B"));
-            TxtSplitStatus.Text = $"⚠️ Fazla Girildi: +₺{excess:N2} (Toplam: ₺{_currentGrandTotal:N2})";
-        }
-    }
-
-    private decimal ParseDecimalSafe(string? text)
-    {
-        return NumberParser.ParseDecimalSafe(text);
-    }
-
-    #endregion
 
     private bool _isCompletingSale = false;
     private DateTime _lastSaleClickTime = DateTime.MinValue;
 
     private async void CompleteSale_Click(object sender, RoutedEventArgs e)
     {
-        if (_isCompletingSale || (DateTime.Now - _lastSaleClickTime).TotalMilliseconds < 2000) return;
+        if (_isCompletingSale || (DateTime.Now - _lastSaleClickTime).TotalMilliseconds < 1000) return;
         _lastSaleClickTime = DateTime.Now;
         _isCompletingSale = true;
         if (BtnCompleteSale != null)
         {
             BtnCompleteSale.IsEnabled = false;
-            BtnCompleteSale.Content = "⏳ İşleniyor...";
+            BtnCompleteSale.Content = "İşleniyor...";
         }
 
         List<CartItem>? cartSnapshot = null;
@@ -976,47 +849,24 @@ public partial class SalesView : Page
                 return;
             }
 
-            string paymentType = "Nakit";
-            decimal splitCash = 0m;
-            decimal splitCard = 0m;
-
-            if (RbCreditCard.IsChecked == true)
+            // Satışı tamamla dendiğinde şık ödeme yöntemi penceresini aç
+            var checkoutWin = new PaymentCheckoutWindow(_currentGrandTotal, Cart.Count, Cart.Sum(x => x.Quantity));
+            var owner = Window.GetWindow(this) ?? Application.Current.MainWindow;
+            if (owner != null && owner != checkoutWin)
             {
-                paymentType = "Kredi Kartı";
+                checkoutWin.Owner = owner;
             }
-            else if (RbSplit.IsChecked == true)
-            {
-                paymentType = "Parçalı";
-                splitCash = ParseDecimalSafe(TxtSplitCash?.Text);
-                splitCard = ParseDecimalSafe(TxtSplitCard?.Text);
-                decimal sum = splitCash + splitCard;
-                decimal diff = Math.Abs(_currentGrandTotal - sum);
 
-                if (diff >= 0.01m)
-                {
-                    var remaining = _currentGrandTotal - sum;
-                    string msg = remaining > 0
-                        ? $"Parçalı ödeme tutarları genel toplam ile eşleşmiyor!\n\n" +
-                          $"• Genel Toplam        : ₺{_currentGrandTotal:N2}\n" +
-                          $"• Girilen Nakit       : ₺{splitCash:N2}\n" +
-                          $"• Girilen Kredi Kartı : ₺{splitCard:N2}\n" +
-                          $"• Kalan Eksik Tutar   : ₺{remaining:N2}\n\n" +
-                          $"Lütfen tutarları kontrol ediniz."
-                        : $"Girilen parçalı ödeme tutarı genel toplamdan fazladır!\n\n" +
-                          $"• Genel Toplam   : ₺{_currentGrandTotal:N2}\n" +
-                          $"• Girilen Toplam : ₺{sum:N2}\n" +
-                          $"• Fazlalık       : ₺{Math.Abs(remaining):N2}\n\n" +
-                          $"Lütfen tutarları kontrol ediniz.";
-
-                    MessageBox.Show(msg, "Parçalı Ödeme Uyuşmazlığı", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    TxtSplitCash?.Focus();
-                    return;
-                }
-            }
-            else if (RbOnAccount.IsChecked == true)
+            if (checkoutWin.ShowDialog() != true)
             {
-                paymentType = "Veresiye";
+                ScanBox.Focus();
+                return;
             }
+
+            string paymentType = checkoutWin.SelectedPaymentType;
+            decimal splitCash = checkoutWin.CashAmount;
+            decimal splitCard = checkoutWin.CardAmount;
+            int? customerId = checkoutWin.SelectedCustomerId;
 
             // Satış tarihi DOĞRUDAN gün açılışından alınır (kullanıcı değiştiremez)
             var session = await _cashService.GetTodaySessionAsync(DateTime.Today) ?? await _cashService.GetActiveSessionAsync();
@@ -1038,12 +888,10 @@ public partial class SalesView : Page
 
             Cart.Clear();
             if (TxtReceiptDiscount != null) TxtReceiptDiscount.Text = string.Empty;
-            if (TxtSplitCash != null) TxtSplitCash.Text = string.Empty;
-            if (TxtSplitCard != null) TxtSplitCard.Text = string.Empty;
             _calculatedReceiptDiscount = 0;
             UpdateCartSummary();
 
-            var sale = await _salesService.CompleteSaleAsync(cartSnapshot, paymentType, saleDateTime, snapshotDiscount, splitCash, splitCard);
+            var sale = await _salesService.CompleteSaleAsync(cartSnapshot, paymentType, saleDateTime, snapshotDiscount, splitCash, splitCard, customerId);
 
             string paymentDisplay = sale.PaymentType == "Parçalı"
                 ? $"Parçalı (₺{sale.CashAmount:N2} Nakit + ₺{sale.CardAmount:N2} Kredi Kartı)"
@@ -1102,7 +950,7 @@ public partial class SalesView : Page
             if (BtnCompleteSale != null)
             {
                 BtnCompleteSale.IsEnabled = true;
-                BtnCompleteSale.Content = "✅ Satışı Tamamla";
+                BtnCompleteSale.Content = "Satışı Tamamla";
             }
         }
     }
