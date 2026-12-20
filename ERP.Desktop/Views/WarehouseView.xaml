@@ -11,24 +11,20 @@
             <RowDefinition Height="*"/>    <!-- İçerik Sekmeleri / Tablo -->
         </Grid.RowDefinitions>
 
-        <!-- 1. ÜST PANEL -->
+        <!-- 1. ÜST PANEL (Responsive WrapPanel) -->
         <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="🏬 Depo ve Stok Yönetimi" FontSize="24" FontWeight="Bold" Foreground="#0F172A"/>
+                BorderBrush="#E5DFD5" BorderThickness="1">
+            <StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Depo ve Stok Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
                     <TextBlock Text="Çoklu depo takibi yapın, depolar arası transfer gerçekleştirin ve anlık stok durumunu izleyin"
-                               FontSize="13" Foreground="#64748B" Margin="0,3,0,0"/>
+                               FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0">
                     <!-- Manuel Stok Girişi Butonu -->
-                    <Button Content="📥 Stok Girişi (+)" Click="ManualStockIn_Click" Margin="0,0,10,0"
-                            Background="#059669" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="16,9" BorderThickness="0" Cursor="Hand" ToolTip="Depoya manuel ürün girişi yapın">
+                    <Button Content="Stok Girişi (+)" Click="ManualStockIn_Click" Margin="0,0,8,6"
+                            Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="12.5"
+                            Padding="14,8" BorderThickness="0" Cursor="Hand" ToolTip="Depoya manuel ürün girişi yapın">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="8"/>
@@ -37,9 +33,9 @@
                     </Button>
 
                     <!-- Manuel Stok Çıkışı Butonu -->
-                    <Button Content="📤 Stok Çıkışı (-)" Click="ManualStockOut_Click" Margin="0,0,10,0"
-                            Background="#DC2626" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="16,9" BorderThickness="0" Cursor="Hand" ToolTip="Depodan manuel zayi/iade ürün çıkışı yapın">
+                    <Button Content="Stok Çıkışı (-)" Click="ManualStockOut_Click" Margin="0,0,8,6"
+                            Background="#B53D2B" Foreground="White" FontWeight="SemiBold" FontSize="12.5"
+                            Padding="14,8" BorderThickness="0" Cursor="Hand" ToolTip="Depodan manuel zayi/iade ürün çıkışı yapın">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="8"/>
@@ -48,39 +44,18 @@
                     </Button>
 
                     <!-- Stok Hareketleri Butonu -->
-                    <Button Content="📜 Stok Hareketleri" Click="OpenStockMovements_Click" Margin="0,0,10,0"
-                            Background="#F1F5F9" Foreground="#334155" FontWeight="Bold" FontSize="13"
-                            Padding="16,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="8"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                    <Button Content="Stok Hareketleri" Click="OpenStockMovements_Click" Margin="0,0,8,6"
+                            Style="{StaticResource SecondaryButton}" FontSize="12.5" Padding="14,8"/>
 
                     <!-- Depolar Arası Transfer Butonu -->
-                    <Button Content="🔄 Depolar Arası Transfer" Click="OpenTransfer_Click" Margin="0,0,10,0"
-                            Background="#0284C7" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="16,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="8"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                    <Button Content="Depolar Arası Transfer" Click="OpenTransfer_Click" Margin="0,0,8,6"
+                            Style="{StaticResource GoldButton}" FontSize="12.5" Padding="14,8"/>
 
                     <!-- Yeni Depo Butonu -->
-                    <Button Content="➕ Yeni Depo Oluştur" Click="CreateWarehouse_Click"
-                            Background="{DynamicResource PrimaryBrush}" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="18,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="8"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                    <Button Content="Yeni Depo Oluştur" Click="CreateWarehouse_Click" Margin="0,0,0,6"
+                            Style="{StaticResource PrimaryButton}" FontSize="12.5" Padding="16,8"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- 2. İSTATİSTİK KARTLARI -->
@@ -129,37 +104,25 @@
             </Border>
         </Grid>
 
-        <!-- 3. FİLTRE VE ARAMA ÇUBUĞU -->
+        <!-- 3. FİLTRE VE ARAMA ÇUBUĞU (Responsive WrapPanel) -->
         <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="16,12" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Depo:" FontSize="13" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox x:Name="CmbWarehouseSelector" Width="200" Height="38" DisplayMemberPath="Name"
-                              SelectionChanged="CmbWarehouseSelector_SelectionChanged" BorderBrush="#CBD5E1" Margin="0,0,20,0"/>
-
-                    <TextBlock Text="Arama:" FontSize="13" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox x:Name="TxtSearch" Width="260" Height="38" Padding="10,0" VerticalContentAlignment="Center"
-                             TextChanged="TxtSearch_TextChanged" BorderBrush="#CBD5E1" ToolTip="Ürün adı, kod veya barkod ara..."/>
+                BorderBrush="#E5DFD5" BorderThickness="1">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
+                    <TextBlock Text="Depo:" FontSize="13" FontWeight="SemiBold" Foreground="#1C1917" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="CmbWarehouseSelector" Width="190" Height="36" DisplayMemberPath="Name"
+                              SelectionChanged="CmbWarehouseSelector_SelectionChanged" BorderBrush="#DCD5C9"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Content="🔄 Yenile" Click="Refresh_Click"
-                            Background="#F1F5F9" Foreground="#334155" FontWeight="Bold" Padding="16,8"
-                            BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="8"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
+                    <TextBlock Text="Arama:" FontSize="13" FontWeight="SemiBold" Foreground="#1C1917" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="TxtSearch" Width="240" Height="36" Padding="10,0" VerticalContentAlignment="Center"
+                             TextChanged="TxtSearch_TextChanged" BorderBrush="#DCD5C9" ToolTip="Ürün adı, kod veya barkod ara..."/>
                 </StackPanel>
-            </Grid>
+
+                <Button Content="Yenile" Click="Refresh_Click" Margin="0,0,0,6"
+                        Style="{StaticResource SecondaryButton}" Padding="16,8"/>
+            </WrapPanel>
         </Border>
 
         <!-- 4. İÇERİK SEKME KONTROLÜ (TabControl) -->
@@ -175,7 +138,7 @@
                               EnableColumnVirtualization="True"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling"
-                              ScrollViewer.CanContentScroll="True">
+                              ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Resources>
                             <Style TargetType="DataGridColumnHeader">
                                 <Setter Property="Background" Value="#F8FAFC"/>
@@ -191,7 +154,7 @@
                             <DataGridTextColumn Header="Depo" Binding="{Binding WarehouseName}" Width="140"/>
                             <DataGridTextColumn Header="Ürün Kodu" Binding="{Binding ProductCode}" Width="110"/>
                             <DataGridTextColumn Header="Barkod" Binding="{Binding Barcode}" Width="120"/>
-                            <DataGridTextColumn Header="Ürün Adı" Binding="{Binding ProductName}" Width="*"/>
+                            <DataGridTextColumn Header="Ürün Adı" Binding="{Binding ProductName}" Width="*" MinWidth="150"/>
                             <DataGridTextColumn Header="Mevcut Stok" Binding="{Binding FormattedQuantity}" Width="120"/>
                             <DataGridTextColumn Header="Birim Alış" Binding="{Binding FormattedPurchasePrice}" Width="110"/>
                             <DataGridTextColumn Header="Birim Satış" Binding="{Binding FormattedSalePrice}" Width="110"/>
@@ -226,7 +189,7 @@
                               EnableColumnVirtualization="True"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling"
-                              ScrollViewer.CanContentScroll="True">
+                              ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Resources>
                             <Style TargetType="DataGridColumnHeader">
                                 <Setter Property="Background" Value="#F8FAFC"/>
@@ -242,7 +205,7 @@
                             <DataGridTextColumn Header="Depo Kodu" Binding="{Binding Code}" Width="110"/>
                             <DataGridTextColumn Header="Depo Adı" Binding="{Binding Name}" Width="180"/>
                             <DataGridTextColumn Header="Konum / Adres" Binding="{Binding Location}" Width="200"/>
-                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
                             <DataGridTextColumn Header="Varsayılan" Binding="{Binding DefaultBadge}" Width="120"/>
 
                             <DataGridTemplateColumn Header="İşlemler" Width="140">

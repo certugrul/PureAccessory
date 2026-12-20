@@ -10,47 +10,38 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- BAŞLIK & YENİ ÜRÜN BUTONU -->
+        <!-- BAŞLIK & YENİ ÜRÜN BUTONU (Responsive WrapPanel) -->
         <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
                 BorderBrush="#E5DFD5" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Ürün ve Stok Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917"/>
-                    <TextBlock Text="Sisteme kayıtlı ürünler, barkod/QR kod tanımları, alış/satış fiyatları ve stok adetleri" FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0"/>
+            <StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Ürün ve Stok Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
+                    <TextBlock Text="Sisteme kayıtlı ürünler, barkod/QR kod tanımları, alış/satış fiyatları ve stok adetleri" FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,10,0" VerticalAlignment="Center">
+                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0" VerticalAlignment="Center">
+                    <Border Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,10,6" VerticalAlignment="Center">
                         <TextBlock x:Name="ProductCountText" Text="5 Ürün Kayıtlı" FontSize="12.5" FontWeight="SemiBold" Foreground="#8C6B23"/>
                     </Border>
-
                     <Button Content="Barkod / Etiket Baskı" Click="OpenBarcodeCenter_Click"
-                            Style="{StaticResource GoldButton}" FontSize="13"
-                            Padding="16,9" Margin="0,0,10,0"/>
-
+                            Style="{StaticResource GoldButton}" FontSize="13" Padding="16,9" Margin="0,0,8,6"/>
                     <Button Content="Yeni Ürün Ekle" Click="AddProduct_Click"
-                            Style="{StaticResource PrimaryButton}" FontSize="13"
-                            Padding="18,9"/>
-                </StackPanel>
-            </Grid>
+                            Style="{StaticResource PrimaryButton}" FontSize="13" Padding="18,9" Margin="0,0,0,6"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
-        <!-- ARAMA VE FİLTRE ÇUBUĞU -->
+        <!-- ARAMA VE FİLTRE ÇUBUĞU (Responsive WrapPanel) -->
         <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="16" Margin="0,0,0,15"
                 BorderBrush="#E5DFD5" BorderThickness="1">
-            <StackPanel Orientation="Horizontal">
-                <TextBox x:Name="SearchBox" Width="360" Height="40" Padding="12,8" FontSize="14"
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox x:Name="SearchBox" Width="320" Height="38" Padding="12,8" FontSize="13.5" Margin="0,0,8,6"
                          VerticalContentAlignment="Center" KeyDown="SearchBox_KeyDown"
                          ToolTip="Ürün adı, barkod, QR kod veya ürün kodu yazıp arayın..."/>
-                <Button Content="Ürün / QR Ara" Click="Search_Click" Margin="10,0,0,0" Padding="20,8"
+                <Button Content="Ürün / QR Ara" Click="Search_Click" Margin="0,0,8,6" Padding="18,8"
                         Style="{StaticResource PrimaryButton}"/>
-                <Button Content="Tümünü Göster" Click="Reset_Click" Margin="10,0,0,0" Padding="16,8"
+                <Button Content="Tümünü Göster" Click="Reset_Click" Margin="0,0,0,6" Padding="16,8"
                         Style="{StaticResource SecondaryButton}"/>
-            </StackPanel>
+            </WrapPanel>
         </Border>
 
         <!-- ÜRÜNLER TABLOSU (İŞLEMLER SÜTUNU DAHİL) -->
@@ -63,7 +54,7 @@
                       EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True"
                       VirtualizingPanel.VirtualizationMode="Recycling"
-                      ScrollViewer.CanContentScroll="True">
+                      ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                 <DataGrid.Resources>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="#F8FAFC"/>
@@ -89,7 +80,7 @@
                 </DataGrid.Resources>
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Ürün Kodu" Binding="{Binding Code}" Width="95"/>
-                    <DataGridTextColumn Header="Ürün Adı" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Ürün Adı" Binding="{Binding Name}" Width="*" MinWidth="150"/>
                     <DataGridTextColumn Header="QR Kod" Binding="{Binding QrCode}" Width="130"/>
                     <DataGridTextColumn Header="Barkod" Binding="{Binding Barcode}" Width="130"/>
                     <DataGridTextColumn Header="Alış Fiyatı" Binding="{Binding FormattedPurchasePrice}" Width="100"/>

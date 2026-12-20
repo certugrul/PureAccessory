@@ -12,24 +12,19 @@
                 <RowDefinition Height="*"/>    <!-- Kasa Hareketleri Tablosu -->
             </Grid.RowDefinitions>
 
-            <!-- ÜST PANEL -->
+            <!-- ÜST PANEL (Responsive WrapPanel) -->
             <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
                     BorderBrush="#E5DFD5" BorderThickness="1">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Kasa Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917"/>
-                        <TextBlock Text="Kasadaki toplam nakit, nakit satışlar, masraflar ve banka transferleri takibi" FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0"/>
-                    </StackPanel>
-                    
-                    <!-- Kasa Durum Rozeti -->
-                    <Border Grid.Column="1" x:Name="StatusBadge" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="8" Padding="14,8" VerticalAlignment="Center">
-                        <TextBlock x:Name="StatusText" Text="Gün Kapalı / Kasa Kapalı (Açılış Bekliyor)" FontSize="12.5" FontWeight="SemiBold" Foreground="#B53D2B"/>
-                    </Border>
-                </Grid>
+                <StackPanel>
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Kasa Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" Margin="0,0,12,4" TextWrapping="Wrap"/>
+                        <!-- Kasa Durum Rozeti -->
+                        <Border x:Name="StatusBadge" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="8" Padding="12,6" Margin="0,0,0,4" VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusText" Text="Gün Kapalı / Kasa Kapalı (Açılış Bekliyor)" FontSize="12" FontWeight="SemiBold" Foreground="#B53D2B"/>
+                        </Border>
+                    </WrapPanel>
+                    <TextBlock Text="Kasadaki toplam nakit, nakit satışlar, masraflar ve banka transferleri takibi" FontSize="12.5" Foreground="#6B655E" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
             </Border>
 
             <!-- KASA AÇILIŞ KARTI (BAŞLANGIÇ NAKİTİ GİRİŞİ) -->
@@ -189,7 +184,7 @@
                               EnableColumnVirtualization="True"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling"
-                              ScrollViewer.CanContentScroll="True">
+                              ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Resources>
                             <Style TargetType="DataGridColumnHeader">
                                 <Setter Property="Background" Value="#F8FAFC"/>
@@ -216,7 +211,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Saat" Binding="{Binding FormattedTime}" Width="110"/>
                             <DataGridTextColumn Header="İşlem Türü" Binding="{Binding Type}" Width="150"/>
-                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
                             <DataGridTextColumn Header="Tutar" Binding="{Binding FormattedAmount}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>

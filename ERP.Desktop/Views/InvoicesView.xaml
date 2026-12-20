@@ -11,31 +11,20 @@
             <RowDefinition Height="*"/>    <!-- Fatura Tablosu -->
         </Grid.RowDefinitions>
 
-        <!-- 1. ÜST PANEL -->
+        <!-- 1. ÜST PANEL (Responsive WrapPanel) -->
         <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="📄 Faturalar ve Mal Kabul Yönetimi" FontSize="24" FontWeight="Bold" Foreground="#0F172A"/>
+                BorderBrush="#E5DFD5" BorderThickness="1">
+            <StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Faturalar ve Mal Kabul Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
                     <TextBlock Text="Alış faturaları kaydedin; fatura kalemleri seçilen depoya otomatik eklenir ve maliyetler güncellenir"
-                               FontSize="13" Foreground="#64748B" Margin="0,3,0,0"/>
+                               FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="➕ Yeni Alış Faturası Ekle" Click="CreateInvoice_Click"
-                            Background="#059669" Foreground="White" FontWeight="Bold" FontSize="14"
-                            Padding="20,10" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="8"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Yeni Alış Faturası Ekle" Click="CreateInvoice_Click"
+                            Style="{StaticResource PrimaryButton}" FontSize="13" Padding="18,9" Margin="0,0,0,6"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- 2. İSTATİSTİK KARTLARI -->
@@ -135,7 +124,7 @@
                       EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True"
                       VirtualizingPanel.VirtualizationMode="Recycling"
-                      ScrollViewer.CanContentScroll="True">
+                      ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                 <DataGrid.Resources>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="#F8FAFC"/>
@@ -151,7 +140,7 @@
                     <DataGridTextColumn Header="Fatura No" Binding="{Binding InvoiceNo}" Width="130"/>
                     <DataGridTextColumn Header="Tür" Binding="{Binding Type}" Width="120"/>
                     <DataGridTextColumn Header="Tarih" Binding="{Binding FormattedDate}" Width="100"/>
-                    <DataGridTextColumn Header="Tedarikçi / Cari Ünvanı" Binding="{Binding SupplierOrCustomer}" Width="*"/>
+                    <DataGridTextColumn Header="Tedarikçi / Cari Ünvanı" Binding="{Binding SupplierOrCustomer}" Width="*" MinWidth="150"/>
                     <DataGridTextColumn Header="Giriş Deposu" Binding="{Binding WarehouseName}" Width="130"/>
                     <DataGridTextColumn Header="Kalem / Adet" Binding="{Binding SummaryText}" Width="140"/>
                     <DataGridTextColumn Header="Genel Toplam" Binding="{Binding FormattedGrandTotal}" Width="120"/>

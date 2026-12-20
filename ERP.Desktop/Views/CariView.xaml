@@ -9,36 +9,23 @@
             <RowDefinition Height="*"/>    <!-- Sekmeler (Cariler ve Hareketler) -->
         </Grid.RowDefinitions>
 
-        <!-- 1. BAŞLIK VE AKSİYON BUTONLARI -->
-        <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,16" BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="👥 Cari Hesaplar ve Finansal Hareketler" FontSize="22" FontWeight="Bold" Foreground="#0F172A"/>
+        <!-- 1. BAŞLIK VE AKSİYON BUTONLARI (Responsive WrapPanel) -->
+        <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,16" BorderBrush="#E5DFD5" BorderThickness="1">
+            <StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Cari Hesaplar ve Finansal Hareketler" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
                     <TextBlock Text="Müşteri veresiye alacakları, tedarikçi açık hesap borçları ve tüm cari hareket kayıtları"
-                               FontSize="13" Foreground="#64748B" Margin="0,3,0,0"/>
+                               FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-
-                <!-- Hızlı Aksiyon Butonları -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="➕ Yeni Cari Kart" Click="AddAccount_Click" Margin="0,0,10,0"
-                            Background="{DynamicResource PrimaryBrush}" Foreground="White" FontWeight="Bold" Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
-                    </Button>
-                    <Button Content="📝 Cari Hareket Ekle" Click="AddTransaction_Click" Margin="0,0,10,0"
-                            Background="#059669" Foreground="White" FontWeight="Bold" Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
-                    </Button>
-                    <Button Content="🔄 Yenile" Click="Refresh_Click"
-                            Background="#F8FAFC" Foreground="#475569" FontWeight="SemiBold" Padding="14,9" BorderBrush="#CBD5E1" BorderThickness="1" Cursor="Hand">
-                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Yeni Cari Kart" Click="AddAccount_Click" Margin="0,0,8,6"
+                            Style="{StaticResource PrimaryButton}" Padding="14,8"/>
+                    <Button Content="Cari Hareket Ekle" Click="AddTransaction_Click" Margin="0,0,8,6"
+                            Style="{StaticResource GoldButton}" Padding="14,8"/>
+                    <Button Content="Yenile" Click="Refresh_Click" Margin="0,0,0,6"
+                            Style="{StaticResource SecondaryButton}" Padding="14,8"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- 2. ÖZET KARTLARI -->
@@ -126,7 +113,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#F8FAFC"/>
@@ -141,7 +128,7 @@
 
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Cari Kodu" Binding="{Binding Code}" FontWeight="Bold" Width="110"/>
-                                <DataGridTextColumn Header="Ünvan / Adı" Binding="{Binding Name}" FontWeight="SemiBold" Width="*"/>
+                                <DataGridTextColumn Header="Ünvan / Adı" Binding="{Binding Name}" FontWeight="SemiBold" Width="*" MinWidth="150"/>
                                 <DataGridTextColumn Header="Türü" Binding="{Binding Type}" Width="110"/>
                                 <DataGridTextColumn Header="Telefon" Binding="{Binding Phone}" Width="130"/>
                                 <DataGridTextColumn Header="Vergi No / TC" Binding="{Binding TaxNo}" Width="120"/>
@@ -223,7 +210,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#F8FAFC"/>
@@ -244,7 +231,7 @@
                                 <DataGridTextColumn Header="Borç (+)" Binding="{Binding FormattedDebit}" Foreground="#059669" FontWeight="Bold" Width="110"/>
                                 <DataGridTextColumn Header="Alacak (-)" Binding="{Binding FormattedCredit}" Foreground="#DC2626" FontWeight="Bold" Width="110"/>
                                 <DataGridTextColumn Header="Bakiye" Binding="{Binding FormattedBalance}" FontWeight="Bold" Width="110"/>
-                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
 
                                 <!-- İŞLEM KOLONU: HAREKETİ SİL -->
                                 <DataGridTemplateColumn Header="İşlem" Width="85">

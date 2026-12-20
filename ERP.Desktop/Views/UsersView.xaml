@@ -9,23 +9,19 @@
             <RowDefinition Height="*"/>    <!-- Ana İçerik (Liste & Form) -->
         </Grid.RowDefinitions>
 
-        <!-- 1. ÜST BAŞLIK BARI -->
+        <!-- 1. ÜST BAŞLIK BARI (Responsive) -->
         <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="👥 Kullanıcı &amp; Yetki Yönetim Paneli" FontSize="22" FontWeight="Bold" Foreground="#0F172A"/>
-                    <TextBlock Text="Yeni kullanıcı tanımlama, giriş PIN şifresi belirleme, modül erişimlerini ve kritik işlem yetkilerini kısıtlama/açma" 
-                               FontSize="13" Foreground="#64748B" Margin="0,3,0,0"/>
-                </StackPanel>
-                <Border Grid.Column="1" Background="#EFF6FF" CornerRadius="8" Padding="14,6" BorderBrush="#BFDBFE" BorderThickness="1">
-                    <TextBlock Text="🛡️ Yönetici Yetki Modülü Aktif" FontSize="12" FontWeight="Bold" Foreground="#2563EB" VerticalAlignment="Center"/>
-                </Border>
-            </Grid>
+                BorderBrush="#E5DFD5" BorderThickness="1">
+            <StackPanel>
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Kullanıcı &amp; Yetki Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" Margin="0,0,12,4" TextWrapping="Wrap"/>
+                    <Border Background="#FAF1DC" CornerRadius="6" Padding="10,4" BorderBrush="#E5CF97" BorderThickness="1" Margin="0,0,0,4" VerticalAlignment="Center">
+                        <TextBlock Text="Yönetici Yetki Modülü Aktif" FontSize="11.5" FontWeight="SemiBold" Foreground="#8C6B23"/>
+                    </Border>
+                </WrapPanel>
+                <TextBlock Text="Yeni kullanıcı tanımlama, giriş PIN şifresi belirleme, modül erişimlerini ve kritik işlem yetkilerini yönetme"
+                           FontSize="12.5" Foreground="#6B655E" Margin="0,2,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
         </Border>
 
         <!-- 2. ANA İÇERİK (2 SÜTUN: SOL LİSTE, SAĞ DÜZENLEME PANELİ) -->

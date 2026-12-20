@@ -10,66 +10,34 @@
             <RowDefinition Height="*"/>    <!-- Sekmeler & Tablolar -->
         </Grid.RowDefinitions>
 
-        <!-- 1. ÜST PANEL -->
+        <!-- 1. ÜST PANEL (Responsive WrapPanel) -->
         <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="🏦 Banka ve POS Yönetimi" FontSize="24" FontWeight="Bold" Foreground="#0F172A"/>
+                BorderBrush="#E5DFD5" BorderThickness="1">
+            <StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Banka ve POS Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
                     <TextBlock Text="Banka hesaplarınızı, POS kredi kartı alacaklarınızı, transferleri ve hesap mutabakatını yönetin"
-                               FontSize="13" Foreground="#64748B" Margin="0,3,0,0"/>
+                               FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- Para Girişi Butonu -->
-                    <Button Content="➕ Para Girişi" Click="AddInflow_Click" Margin="0,0,8,0"
-                            Background="#059669" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
+                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Para Girişi" Click="AddInflow_Click" Margin="0,0,8,6"
+                            Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="12.5"
+                            Padding="14,8" BorderThickness="0" Cursor="Hand">
+                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
                     </Button>
-
-                    <!-- Para Çıkışı Butonu -->
-                    <Button Content="➖ Para Çıkışı" Click="AddOutflow_Click" Margin="0,0,8,0"
-                            Background="#DC2626" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
+                    <Button Content="Para Çıkışı" Click="AddOutflow_Click" Margin="0,0,8,6"
+                            Background="#B53D2B" Foreground="White" FontWeight="SemiBold" FontSize="12.5"
+                            Padding="14,8" BorderThickness="0" Cursor="Hand">
+                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
                     </Button>
-
-                    <!-- Kasa - Banka Transferi Butonu -->
-                    <Button Content="↔ Kasa Transferi" Click="Transfer_Click" Margin="0,0,8,0"
-                            Background="#0284C7" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-
-                    <!-- Mutabakat Butonu -->
-                    <Button Content="🔄 Mutabakat" Click="Reconciliation_Click" Margin="0,0,8,0"
-                            Background="#6366F1" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-
-                    <!-- Yeni Hesap Butonu -->
-                    <Button Content="➕ Yeni Banka Hesabı" Click="CreateAccount_Click"
-                            Background="#2563EB" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="14,9" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                    <Button Content="Kasa Transferi" Click="Transfer_Click" Margin="0,0,8,6"
+                            Style="{StaticResource SecondaryButton}" FontSize="12.5" Padding="14,8"/>
+                    <Button Content="Mutabakat" Click="Reconciliation_Click" Margin="0,0,8,6"
+                            Style="{StaticResource GoldButton}" FontSize="12.5" Padding="14,8"/>
+                    <Button Content="Yeni Banka Hesabı" Click="CreateAccount_Click" Margin="0,0,0,6"
+                            Style="{StaticResource PrimaryButton}" FontSize="12.5" Padding="14,8"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- 2. ÖZET İSTATİSTİK KARTLARI -->
@@ -149,7 +117,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#F8FAFC"/>
@@ -173,7 +141,7 @@
                                 <DataGridTextColumn Header="Durum" Binding="{Binding ReconciliationStatus}" Width="120"/>
 
                                 <!-- İşlemler Kolonu -->
-                                <DataGridTemplateColumn Header="İşlemler" Width="*">
+                                <DataGridTemplateColumn Header="İşlemler" Width="*" MinWidth="150">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -268,7 +236,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#F8FAFC"/>
@@ -289,7 +257,7 @@
                                 <DataGridTextColumn Header="Giriş (+)" Binding="{Binding FormattedInflow}" Foreground="#059669" FontWeight="Bold" Width="120"/>
                                 <DataGridTextColumn Header="Çıkış (-)" Binding="{Binding FormattedOutflow}" Foreground="#DC2626" FontWeight="Bold" Width="120"/>
                                 <DataGridTextColumn Header="Bakiye" Binding="{Binding FormattedBalance}" FontWeight="Bold" Width="120"/>
-                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
 
                                 <!-- İşlem Kolonu -->
                                 <DataGridTemplateColumn Header="İşlem" Width="85">
@@ -433,7 +401,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#F8FAFC"/>

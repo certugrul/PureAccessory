@@ -10,69 +10,31 @@
             <RowDefinition Height="*"/>    <!-- 3. Sekmeler & Tablolar -->
         </Grid.RowDefinitions>
 
-        <!-- 1. ÜST PANEL -->
+        <!-- 1. ÜST PANEL (Responsive WrapPanel) -->
         <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20,16" Margin="0,0,0,15"
-                BorderBrush="#E2E8F0" BorderThickness="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="💳" FontSize="26" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock Text="Banka Borç, Kredi Kartı &amp; Finans Yönetimi" FontSize="22" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <TextBlock Text="Kredi kartı, KMH/ek hesap, ticari kredi, faiz tahakkukları ve ödeme öncelik motorunu yönetin."
-                               FontSize="13" Foreground="#64748B" Margin="34,4,0,0"/>
+                BorderBrush="#E5DFD5" BorderThickness="1">
+            <StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Banka Borç, Kredi Kartı &amp; Finans Yönetimi" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
+                    <TextBlock Text="Kredi kartı, KMH/ek hesap, ticari kredi, faiz tahakkukları ve ödeme öncelik motorunu yönetin"
+                               FontSize="12.5" Foreground="#6B655E" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- Faiz Hesapla / Tahakkuk Yenile Butonu -->
-                    <Button Content="📈 Faiz Tahakkuklarını Hesapla" Click="RecalculateAccruals_Click" Margin="0,0,8,0"
-                            Background="#D97706" Foreground="White" FontWeight="Bold" FontSize="12"
-                            Padding="12,8" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-
-                    <!-- Faiz Oranları Butonu -->
-                    <Button Content="⚙️ Faiz Oranları" Click="InterestRates_Click" Margin="0,0,8,0"
-                            Background="#4B5563" Foreground="White" FontWeight="Bold" FontSize="12"
-                            Padding="12,8" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-
-                    <!-- Hızlı Ödeme Yap Butonu -->
-                    <Button Content="💳 Ödeme Yap" Click="MakePayment_Click" Margin="0,0,8,0"
-                            Background="#059669" Foreground="White" FontWeight="Bold" FontSize="13"
+                <WrapPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Faiz Tahakkuklarını Hesapla" Click="RecalculateAccruals_Click" Margin="0,0,8,6"
+                            Style="{StaticResource GoldButton}" FontSize="12.5" Padding="14,8"/>
+                    <Button Content="Faiz Oranları" Click="InterestRates_Click" Margin="0,0,8,6"
+                            Style="{StaticResource SecondaryButton}" FontSize="12.5" Padding="14,8"/>
+                    <Button Content="Ödeme Yap" Click="MakePayment_Click" Margin="0,0,8,6"
+                            Background="#1F6F50" Foreground="White" FontWeight="SemiBold" FontSize="12.5"
                             Padding="14,8" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
+                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
                     </Button>
-
-                    <!-- Yeni Borç Ekle Butonu -->
-                    <Button Content="➕ Yeni Borç / Kart Ekle" Click="CreateDebt_Click" Margin="0,0,8,0"
-                            Background="#2563EB" Foreground="White" FontWeight="Bold" FontSize="13"
-                            Padding="14,8" BorderThickness="0" Cursor="Hand">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-
-                    <!-- Yenile Butonu -->
-                    <Button Content="🔄" Click="Refresh_Click"
-                            Background="#E2E8F0" Foreground="#1E293B" FontWeight="Bold" FontSize="14"
-                            Padding="10,6" BorderThickness="0" Cursor="Hand" ToolTip="Verileri Yenile">
-                        <Button.Resources>
-                            <Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style>
-                        </Button.Resources>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                    <Button Content="Yeni Borç / Kart Ekle" Click="CreateDebt_Click" Margin="0,0,8,6"
+                            Style="{StaticResource PrimaryButton}" FontSize="12.5" Padding="14,8"/>
+                    <Button Content="Yenile" Click="Refresh_Click" Margin="0,0,0,6"
+                            Style="{StaticResource SecondaryButton}" FontSize="12.5" Padding="14,8" ToolTip="Verileri Yenile"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- 2. ÖZET İSTATİSTİK KARTLARI -->
@@ -183,7 +145,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Başlık / Borç Adı" Binding="{Binding Title}" Width="1.4*" FontWeight="Bold"/>
                                 <DataGridTextColumn Header="Kurum / Alacaklı" Binding="{Binding Creditor}" Width="1.1*"/>
@@ -248,7 +210,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Hesap / Kart Adı" Binding="{Binding AccountName}" Width="1.5*" FontWeight="Bold"/>
                                 <DataGridTextColumn Header="Banka" Binding="{Binding BankName}" Width="1.1*"/>
@@ -297,7 +259,7 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Tarih" Binding="{Binding FormattedDate}" Width="130"/>
                                 <DataGridTextColumn Header="Borç ID" Binding="{Binding DebtId}" Width="65"/>
@@ -307,7 +269,7 @@
                                 <DataGridTextColumn Header="Faiz Değişimi" Binding="{Binding FormattedInterestChange}" Width="100"/>
                                 <DataGridTextColumn Header="Vergi Değişimi" Binding="{Binding FormattedTaxChange}" Width="100"/>
                                 <DataGridTextColumn Header="Kalan Borç" Binding="{Binding FormattedNewBalance}" Width="110" FontWeight="SemiBold"/>
-                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
@@ -334,13 +296,13 @@
                                   EnableColumnVirtualization="True"
                                   VirtualizingPanel.IsVirtualizing="True"
                                   VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True">
+                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Tarih" Binding="{Binding FormattedDate}" Width="140"/>
                                 <DataGridTextColumn Header="İşlem Türü" Binding="{Binding ActionType}" Width="100" FontWeight="Bold"/>
                                 <DataGridTextColumn Header="Tablo / Varlık" Binding="{Binding EntityName}" Width="110"/>
                                 <DataGridTextColumn Header="Borç ID" Binding="{Binding DebtId}" Width="70"/>
-                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" MinWidth="150"/>
                                 <DataGridTextColumn Header="Eski Değer" Binding="{Binding OldValue}" Width="100"/>
                                 <DataGridTextColumn Header="Yeni Değer" Binding="{Binding NewValue}" Width="100"/>
                                 <DataGridTextColumn Header="Kullanıcı" Binding="{Binding UserName}" Width="110"/>

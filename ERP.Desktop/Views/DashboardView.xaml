@@ -21,9 +21,9 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Sol: Sayfa Başlığı -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="Yönetim Paneli" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917"/>
-                        <TextBlock Text="Günlük kasa, tahsilat özeti ve ödeme takvimi" FontSize="12.5" Foreground="#6B655E" Margin="0,4,0,0"/>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="Yönetim Paneli" FontSize="22" FontWeight="SemiBold" Foreground="#1C1917" TextWrapping="Wrap"/>
+                        <TextBlock Text="Günlük kasa, tahsilat özeti ve ödeme takvimi" FontSize="12.5" Foreground="#6B655E" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
 
                     <!-- Sağ: Canlı Saat & Tarih ve Yenile -->
@@ -94,36 +94,29 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Başlık & Aksiyon Butonları -->
-                    <Grid Grid.Row="0" Margin="0,0,0,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- Başlık & Aksiyon Butonları (Responsive WrapPanel) -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Finansal Takvim &amp; Ödemeler" FontSize="18" FontWeight="SemiBold" Foreground="#1C1917" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                            <Border Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,0,4" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtPendingBadge" Text="0 Bekleyen Ödeme" FontSize="11" FontWeight="SemiBold" Foreground="#8C6B23"/>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="Kira, kart, fatura ve sabit gider takvimi — ödendi işaretlendiğinde masraf kaydı oluşur"
+                                   FontSize="12" Foreground="#6B655E" Margin="0,2,0,10" TextWrapping="Wrap"/>
 
-                        <StackPanel Grid.Column="0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Finansal Takvim &amp; Ödemeler" FontSize="18" FontWeight="SemiBold" Foreground="#1C1917"/>
-                                <Border Background="#FAF1DC" BorderBrush="#E5CF97" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="12,0,0,0">
-                                    <TextBlock x:Name="TxtPendingBadge" Text="0 Bekleyen Ödeme" FontSize="11" FontWeight="SemiBold" Foreground="#8C6B23"/>
-                                </Border>
-                            </StackPanel>
-                            <TextBlock Text="Kira, kart, fatura ve sabit gider takvimi — ödendi işaretlendiğinde masraf kaydı oluşur"
-                                       FontSize="12" Foreground="#6B655E" Margin="0,4,0,0"/>
-                        </StackPanel>
-
-                        <!-- Butonlar (Atelier: 1 altın birincil aksiyon, sakin ikincil butonlar) -->
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Butonlar (Responsive WrapPanel) -->
+                        <WrapPanel Orientation="Horizontal">
                             <Button Content="Borç &amp; Finans" Click="OpenDebts_Click" Style="{StaticResource SecondaryButton}"
-                                    Padding="12,8" Margin="0,0,8,0" ToolTip="Kredi kartları, KMH, krediler ve faiz motoru"/>
+                                    Padding="12,8" Margin="0,0,8,6" ToolTip="Kredi kartları, KMH, krediler ve faiz motoru"/>
                             <Button Content="Şablonları Yönet" Click="ManageTemplates_Click" Style="{StaticResource SecondaryButton}"
-                                    Padding="12,8" Margin="0,0,8,0" ToolTip="Düzenli genel gider şablonlarını ve vadeli borçları yönetin"/>
+                                    Padding="12,8" Margin="0,0,8,6" ToolTip="Düzenli genel gider şablonlarını ve vadeli borçları yönetin"/>
                             <Button Content="Yenile" Click="RefreshCalendar_Click" Style="{StaticResource SecondaryButton}"
-                                    Padding="12,8" Margin="0,0,8,0"/>
+                                    Padding="12,8" Margin="0,0,8,6"/>
                             <Button Content="Yeni Bildirim" Click="AddReminder_Click" Style="{StaticResource GoldButton}"
-                                    Padding="14,8"/>
-                        </StackPanel>
-                    </Grid>
+                                    Padding="14,8" Margin="0,0,0,6"/>
+                        </WrapPanel>
+                    </StackPanel>
 
                     <!-- Ana Bölüm: Sol (Takvim) ve Sağ (Detay Listesi) -->
                     <Grid Grid.Row="1">
